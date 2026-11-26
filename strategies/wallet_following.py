@@ -54,6 +54,13 @@ class WalletFollowing(BaseStrategy):
             return self._finish(ctx, session,
                                 self._decide(ctx, decision, reason, confidence, **meta))
 
+        # Phase 4: no per-trade activity stream and no wallet-stats
+        # producer exist (Phase 3 verdict) — report DATA SOURCE
+        # UNAVAILABLE instead of "no activity for this mint" WAITs that
+        # imply a real feed was checked.
+        missing = self._unavailable_missing(ctx)
+        if missing is not None:
+            return self._data_unavailable(ctx, session, missing)
         activity = ctx.extra.get("followed_wallet_activity")
         stats_map = ctx.extra.get("wallet_stats") or {}
         if not activity:

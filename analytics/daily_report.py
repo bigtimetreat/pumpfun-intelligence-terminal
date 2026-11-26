@@ -77,9 +77,11 @@ def generate_daily_report(session, report_date: date,
                       "closed no paper positions on this date.", ""]
         lines += [
             f"- Trades (SIMULATED): {m.trades}",
+            f"- Closed trades (SIMULATED): {m.closed_trades}",
+            f"- Open trades (SIMULATED, excluded from win rate): {m.open_trades}",
             f"- Net SIMULATED P&L: {m.net_profit_sol:+.4f} SOL",
             f"- Win rate: {m.win_rate}",
-            f"- Wins / losses: {m.profitable_trades} / {m.trades - m.profitable_trades}",
+            f"- Wins / losses: {m.profitable_trades} / {m.closed_trades - m.profitable_trades}",
             f"- Max drawdown (SIMULATED): {m.max_drawdown_sol:.4f} SOL — {m.max_drawdown_pct}",
             f"- Unsellable rate: {m.unsellable_rate}",
             f"- Tokens rejected today: {rejected_today}",

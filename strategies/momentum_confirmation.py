@@ -25,6 +25,13 @@ class MomentumConfirmation(BaseStrategy):
     strategy_id = "momentum_confirmation"
 
     def evaluate(self, ctx, session=None):
+        # Phase 4: the gating input (unique-buyer series) cannot be
+        # built from stored data — no per-trade stream exists. Report
+        # DATA SOURCE UNAVAILABLE instead of WAIT/REJECT churn that
+        # pretends buyer activity was measured.
+        missing = self._unavailable_missing(ctx)
+        if missing is not None:
+            return self._data_unavailable(ctx, session, missing)
         f = ctx.view()
 
         def done(decision, reason, confidence=0.0):

@@ -53,3 +53,25 @@ svg.spark{background:var(--panel2);border-radius:4px}
 /* Round-2: explicit "not available" wording (e.g. bundle/insider on the
    free data set) — visually distinct from a measured value or a blank. */
 .na-note { color: #8a94a6; font-style: italic; font-size: 0.85em; }
+
+/* Phase 9 (2026-11-26): freshness + state taxonomy. */
+#stale-banner{background:#3a2b00;border:1px solid var(--amber);color:#ffd98a;padding:10px 14px;border-radius:4px;margin-top:14px;font-weight:700}
+.as-of{color:var(--muted);font-size:12px;margin:14px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#view.is-stale table,#view.is-stale .card,#view.is-stale details{opacity:.62;outline:1px dashed var(--amber);outline-offset:-1px}
+#view.is-stale h2{color:var(--amber)}
+.state-reasons{color:var(--muted);font-size:12px}
+h3{font-size:15px;margin:16px 0 4px;color:var(--text)}
+/* State taxonomy chips — each state is visually distinct. */
+.chip-STALE,.chip-FAILING,.chip-FAIL{background:#3d1113;color:#ff8a8e;border:1px solid var(--red)}
+.chip-NO-OPPORTUNITIES{background:#222936;color:#aeb9c9;border:1px solid var(--grey)}
+.chip-INSUFFICIENT-DATA{background:#2a2438;color:#c4b5fd;border:1px solid #7c6bb0}
+.chip-STRATEGY-DISABLED,.chip-DISABLED{background:#1c1f26;color:var(--grey);border:1px solid var(--grey);text-decoration:line-through}
+.chip-RISK-BLOCKED{background:#3d1113;color:#ffb3b5;border:1px solid var(--red);font-weight:800}
+.chip-EXECUTION-REJECTED{background:#3a1503;color:#ffb37a;border:1px solid #e07b2a}
+.chip-PROVIDER-UNAVAILABLE,.chip-DATA-SOURCE-UNAVAILABLE,.chip-DATA-UNAVAILABLE{background:#3a2b00;color:#ffd98a;border:1px solid var(--amber)}
+.chip-SYSTEM-ERROR{background:#e5484d;color:#fff;border:1px solid #ff8a8e}
+.chip-UNVALIDATED{background:#2a2438;color:#c4b5fd;border:1px dashed #7c6bb0}
+.chip-EVALUATING,.chip-ACTIVE,.chip-RUNNING{background:#0e2f1e;color:var(--green);border:1px solid var(--green)}
+.chip-outage{background:#3d1113;color:var(--red)}
+.chip-ALERT,.chip-CRITICAL{background:#3d1113;color:#ffb3b5;border:1px solid var(--red)}
+.chip-WARN,.chip-WARNING2{background:#3a2b00;color:var(--amber)}

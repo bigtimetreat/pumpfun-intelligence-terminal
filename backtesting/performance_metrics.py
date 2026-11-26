@@ -11,7 +11,12 @@ Honesty rules baked into the data structures:
   be rendered without its n (Part 14: "Display the number of
   observations next to every percentage").
 * Unclosed / unsellable positions are included as trades valued at 0
-  exit proceeds — never dropped.
+  exit proceeds — never dropped from trade counts or P&L.
+* Win rate, however, is computed over CLOSED trades only (Phase 8
+  finding B-7): an OPEN trade has no realised outcome, so counting it
+  as a 0-P&L loss deflated the daily/weekly reports' win rates. Open
+  trades are reported as their own count (``Metrics.open_trades``);
+  unsellable positions are terminal and count as closed.
 * USD P&L is only produced from a supplied SOL price, and the bundle
   labels it as an assumption (``sol_price_assumption``).
 """
@@ -141,6 +146,8 @@ class Metrics:
     strategy: str
     trades: int = 0
     profitable_trades: int = 0
+    closed_trades: int = 0   # trades with a realised outcome (not OPEN)
+    open_trades: int = 0     # still-open trades; excluded from win rate
     win_rate: Percentage = field(default_factory=lambda: Percentage(None, 0))
     avg_win_sol: float | None = None
     avg_loss_sol: float | None = None
@@ -195,6 +202,12 @@ def _compute(strategy, trades, pnl_of, capital, attempts, sol_price_usd):
     pnls = [pnl_of(t) for t in trades]
     wins = [p for p in pnls if p > 0]
     losses = [p for p in pnls if p <= 0]
+    # Win rate over CLOSED trades only (B-7): OPEN trades have no
+    # realised outcome and must not count as losses. UNSELLABLE is a
+    # terminal outcome and counts as closed.
+    closed_pnls = [pnl_of(t) for t in trades if t.status != "OPEN"]
+    n_closed = len(closed_pnls)
+    closed_wins = [p for p in closed_pnls if p > 0]
     gross_profit = sum(wins)
     gross_loss = abs(sum(losses))
     ordered = [p for _, p in sorted(
@@ -214,8 +227,12 @@ def _compute(strategy, trades, pnl_of, capital, attempts, sol_price_usd):
     return Metrics(
         strategy=strategy,
         trades=n,
-        profitable_trades=len(wins),
-        win_rate=Percentage(len(wins) / n * 100.0 if n else None, n),
+        profitable_trades=len(closed_wins),
+        closed_trades=n_closed,
+        open_trades=n - n_closed,
+        win_rate=Percentage(
+            len(closed_wins) / n_closed * 100.0 if n_closed else None,
+            n_closed),
         avg_win_sol=(sum(wins) / len(wins)) if wins else None,
         avg_loss_sol=(sum(losses) / len(losses)) if losses else None,
         net_expectancy_sol=(net / n) if n else None,

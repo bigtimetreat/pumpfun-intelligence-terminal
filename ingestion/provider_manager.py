@@ -22,6 +22,7 @@ import asyncio
 import base64
 import os
 import pathlib
+import random
 import socket
 import threading
 from datetime import datetime, timezone
@@ -30,7 +31,7 @@ from urllib.parse import unquote, urlparse
 
 import httpx
 import websockets
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from backend.core.config import database_path, load_providers
@@ -57,7 +58,29 @@ def build_session_factory(db_path: str | pathlib.Path | None = None):
         f"sqlite:///{path}",
         connect_args={"check_same_thread": False, "timeout": 15},
     )
+
+    @event.listens_for(engine, "connect")
+    def _set_sqlite_pragmas(dbapi_connection, _connection_record):
+        # F-22: several processes/components share this SQLite file.
+        # WAL + a generous busy timeout + NORMAL synchronous keep
+        # concurrent writers from failing with "database is locked"
+        # while staying crash-safe enough for a research database.
+        try:
+            cursor = dbapi_connection.cursor()
+            try:
+                cursor.execute("PRAGMA journal_mode=WAL")
+                cursor.execute("PRAGMA busy_timeout=30000")
+                cursor.execute("PRAGMA synchronous=NORMAL")
+            finally:
+                cursor.close()
+        except Exception:
+            pass
+
     Base.metadata.create_all(bind=engine)
+    # Phase 3: additive columns on existing tables (create_all does
+    # not add columns to tables that already exist).
+    from backend.database.migrations import ensure_added_columns
+    ensure_added_columns(engine)
     return sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
@@ -166,8 +189,15 @@ async def connect_websocket(url: str, **kwargs):
 
 
 def backoff_delay(attempt: int, *, base: float = 1.0, cap: float = 30.0) -> float:
-    """Exponential backoff: 1s, 2s, 4s, ... capped at ``cap`` seconds."""
-    return min(base * (2 ** max(attempt, 0)), cap)
+    """Exponential backoff with equal jitter (F-38).
+
+    The raw delay doubles per attempt (1s, 2s, 4s, ... capped at
+    ``cap``); the returned delay is drawn from the upper half of that
+    window — raw/2 + uniform(0, raw/2) — so concurrent reconnectors
+    de-synchronise instead of retrying in lockstep, while never
+    waiting longer than the raw exponential delay."""
+    raw = min(base * (2 ** max(attempt, 0)), cap)
+    return raw / 2 + random.uniform(0, raw / 2)
 
 
 class PumpPortalAlreadyConnected(RuntimeError):
@@ -228,7 +258,10 @@ class ProviderManager:
     def record_health(
         self, provider: str, status: str, detail: Optional[str] = None,
         *, success: bool = False,
-    ) -> None:
+    ) -> bool:
+        """Record a provider health row. Returns True when the row was
+        committed, False when the write failed — DB write failures must
+        be visible to callers (Phase 2 reliability), not swallowed."""
         session = self.session_factory()
         try:
             session.add(ProviderHealth(
@@ -238,8 +271,10 @@ class ProviderManager:
                 detail=(detail or "")[:2000] or None,
             ))
             session.commit()
+            return True
         except Exception:
             session.rollback()
+            return False
         finally:
             session.close()
 
@@ -306,7 +341,10 @@ class ProviderManager:
     def heartbeat(
         self, component: str, status: str = "Running",
         detail: Optional[str] = None,
-    ) -> None:
+    ) -> bool:
+        """Write a component heartbeat row. Returns True on a
+        successful commit, False when the write failed, so a watchdog
+        can tell a dead database apart from a dead component."""
         session = self.session_factory()
         try:
             session.add(SystemHealth(
@@ -316,8 +354,10 @@ class ProviderManager:
                 detail=(detail or "")[:2000] or None,
             ))
             session.commit()
+            return True
         except Exception:
             session.rollback()
+            return False
         finally:
             session.close()
 
@@ -370,7 +410,12 @@ class ProviderManager:
             )
             raise
         self._pumpportal_ws = ws
-        self.record_success("pumpportal", "websocket connected")
+        # F-59: this row records CONNECTIVITY only. Delivery-backed
+        # "ok" rows are written by the listener as messages arrive
+        # (see PumpFunListener._note_message); a connection that never
+        # delivers data must not read as a healthy feed.
+        self.record_success(
+            "pumpportal", "websocket connected (no data delivered yet)")
         return ws
 
     async def close_pumpportal(self) -> None:

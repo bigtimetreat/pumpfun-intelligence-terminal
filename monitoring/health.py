@@ -18,11 +18,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+import time
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
+from sqlalchemy import func
+
 from backend.database.schema import (
-    PaperPosition, ProviderHealth, SystemHealth, Token,
+    PaperPosition, ProviderHealth, SystemHealth, Token, TokenEvent,
 )
 from intelligence.common import naive
 
@@ -55,14 +58,21 @@ def health_summary(session_factory, *, stale_after_seconds: float = DEFAULT_STAL
         "runner_heartbeat_age_seconds": None,
         "tokens_tracked": 0,
         "open_paper_positions": 0,
+        "metrics": {},
     }
+    _started = time.perf_counter()
     session = session_factory()
     try:
-        # Latest heartbeat per component.
-        rows = session.query(SystemHealth).order_by(SystemHealth.id).all()
-        latest = {}
-        for row in rows:
-            latest[row.component] = row
+        # Latest heartbeat per component (F-48: latest-per-group query
+        # instead of scanning the whole system_health table).
+        _latest_sub = (
+            session.query(SystemHealth.component.label("component"),
+                          func.max(SystemHealth.id).label("max_id"))
+            .group_by(SystemHealth.component).subquery())
+        rows = (session.query(SystemHealth)
+                .join(_latest_sub, SystemHealth.id == _latest_sub.c.max_id)
+                .all())
+        latest = {row.component: row for row in rows}
         for component, row in sorted(latest.items()):
             age = _age_seconds(row.last_heartbeat, now)
             summary["components"][component] = {
@@ -81,18 +91,23 @@ def health_summary(session_factory, *, stale_after_seconds: float = DEFAULT_STAL
                 and runner.status == "Running"
             )
 
-        # Latest status per provider; last success is the max across all
-        # of the provider's rows (an outage row's own last_success_at is
-        # NULL by construction and must not read as "never succeeded").
-        prow = session.query(ProviderHealth).order_by(ProviderHealth.id).all()
-        platest = {}
-        plast_success = {}
-        for row in prow:
-            platest[row.provider] = row
-            if row.last_success_at is not None:
-                prev = plast_success.get(row.provider)
-                if prev is None or row.last_success_at > prev:
-                    plast_success[row.provider] = row.last_success_at
+        # Latest status per provider; last success is MAX(last_success_at)
+        # across all of the provider's rows (an outage row's own
+        # last_success_at is NULL by construction and must not read as
+        # "never succeeded"). F-48: latest-per-group queries, no full scan.
+        _platest_sub = (
+            session.query(ProviderHealth.provider.label("provider"),
+                          func.max(ProviderHealth.id).label("max_id"))
+            .group_by(ProviderHealth.provider).subquery())
+        prow = (session.query(ProviderHealth)
+                .join(_platest_sub,
+                      ProviderHealth.id == _platest_sub.c.max_id)
+                .all())
+        platest = {row.provider: row for row in prow}
+        plast_success = dict(
+            session.query(ProviderHealth.provider,
+                          func.max(ProviderHealth.last_success_at))
+            .group_by(ProviderHealth.provider).all())
         for provider, row in sorted(platest.items()):
             success = plast_success.get(provider)
             summary["providers"][provider] = {
@@ -107,7 +122,69 @@ def health_summary(session_factory, *, stale_after_seconds: float = DEFAULT_STAL
             session.query(PaperPosition)
             .filter(PaperPosition.status == "OPEN").count()
         )
+
+        # ---- Phase 2 metrics -------------------------------------------
+        # Runner uptime: walk paper_trader heartbeats newest -> oldest
+        # (bounded) until a >300s gap or a "Stopped" row; uptime spans
+        # from the run-start heartbeat to the newest one.
+        runner_uptime = None
+        runner_rows = (
+            session.query(SystemHealth)
+            .filter(SystemHealth.component == RUNNER_COMPONENT)
+            .order_by(SystemHealth.id.desc()).limit(20000).all())
+        if runner_rows:
+            newest_hb = naive(runner_rows[0].last_heartbeat)
+            run_start_hb = newest_hb
+            prev_hb = newest_hb
+            if runner_rows[0].status != "Stopped" and newest_hb is not None:
+                for row in runner_rows[1:]:
+                    if row.status == "Stopped":
+                        break
+                    hb = naive(row.last_heartbeat)
+                    if hb is None or prev_hb is None:
+                        break
+                    if (prev_hb - hb).total_seconds() > 300.0:
+                        break
+                    run_start_hb = hb
+                    prev_hb = hb
+                runner_uptime = max(
+                    0.0, (newest_hb - run_start_hb).total_seconds())
+            elif newest_hb is not None:
+                runner_uptime = 0.0
+
+        # Last token event: TokenEvent's timestamp column is named
+        # "created_at" in the DB (attribute ``_ts_`` in the ORM model).
+        last_event_at = session.query(func.max(TokenEvent._ts_)).scalar()
+
+        # Provider ok/outage event counts in the last 24h, by
+        # ProviderHealth's created_at column (attribute ``_ts_``).
+        cutoff_24h = naive(now) - timedelta(hours=24)
+        ok_24h = (session.query(func.count(ProviderHealth.id))
+                  .filter(ProviderHealth.status == "ok",
+                          ProviderHealth._ts_ >= cutoff_24h).scalar() or 0)
+        outage_24h = (session.query(func.count(ProviderHealth.id))
+                      .filter(ProviderHealth.status == "outage",
+                              ProviderHealth._ts_ >= cutoff_24h).scalar() or 0)
+
+        summary["metrics"] = {
+            "runner_uptime_seconds": runner_uptime,
+            "last_event_at": str(last_event_at) if last_event_at else None,
+            "last_event_age_seconds": _age_seconds(last_event_at, now),
+            "provider_ok_events_24h": int(ok_24h),
+            "provider_outage_events_24h": int(outage_24h),
+            "db_query_latency_ms": round(
+                (time.perf_counter() - _started) * 1000.0, 2),
+        }
         summary["db_ok"] = True
+        # Phase 3: ingestion data-quality block (coverage, provenance,
+        # latency, ordering, staleness). Guarded: a quality-query
+        # failure must never take the health summary down with it.
+        try:
+            from ingestion.data_quality import ingestion_quality
+            summary["ingestion"] = ingestion_quality(
+                session_factory, now=now)
+        except Exception as exc:  # measurement failure, reported openly
+            summary["ingestion"] = {"error": f"{type(exc).__name__}: {exc}"}
     finally:
         session.close()
     return summary
@@ -138,6 +215,14 @@ def format_summary(summary: dict) -> str:
         )
     if not summary["providers"]:
         lines.append("  - (no provider health recorded)")
+    metrics = summary.get("metrics") or {}
+    lines.append(
+        f"metrics: runner_uptime={metrics.get('runner_uptime_seconds')}s "
+        f"last_event_at={metrics.get('last_event_at')} "
+        f"last_event_age={metrics.get('last_event_age_seconds')}s "
+        f"provider_ok_24h={metrics.get('provider_ok_events_24h')} "
+        f"provider_outage_24h={metrics.get('provider_outage_events_24h')} "
+        f"db_query_latency={metrics.get('db_query_latency_ms')}ms")
     return "\n".join(lines)
 
 

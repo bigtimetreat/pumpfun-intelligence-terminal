@@ -34,18 +34,32 @@ def _token(session, mint, creator, when, status="CREATED", slot=100):
 
 
 def test_deployer_metrics_and_point_in_time(session):
-    # 4 launches before T0+1d: 2 graduated, 1 failed, 1 created; 1 future launch.
+    # 4 launches before T0+1d: 2 graduated (MIGRATION events stored
+    # before the as_of), 1 with a FAILED status, 1 created; 1 future
+    # launch. Phase 6 semantics: as-of graduation is evidenced by the
+    # MIGRATION event, NOT the token's current status (F-46 — the old
+    # version of this test seeded statuses only and thereby encoded
+    # the leak); a current FAILED status has no timestamp, so as-of
+    # failure is 0 and the untimeable count is reported separately.
     _token(session, "M1", "CreatorA", T0, status="GRADUATED")
     _token(session, "M2", "CreatorA", T0 + timedelta(hours=1), status="PUMPSWAP_ACTIVE")
     _token(session, "M3", "CreatorA", T0 + timedelta(hours=2), status="FAILED_OR_UNAVAILABLE")
     _token(session, "M4", "CreatorA", T0 + timedelta(hours=3), status="CREATED")
     _token(session, "M5", "CreatorA", T0 + timedelta(days=10), status="GRADUATED")
+    session.add_all([
+        TokenEvent(event_id="mig1", mint="M1", signature="mig-sig-1",
+                   event_type="MIGRATION", observed_at=T0 + timedelta(hours=5)),
+        TokenEvent(event_id="mig2", mint="M2", signature="mig-sig-2",
+                   event_type="MIGRATION", observed_at=T0 + timedelta(hours=6)),
+    ])
     session.commit()
 
     m = metrics_as_of(session, "CreatorA", as_of=T0 + timedelta(days=1))
     assert m.total_launches == 4 and m.sample_size == 4
     assert m.graduation_rate == 0.5
-    assert m.survival_rate == 0.75
+    assert m.failed_fraction == 0.0
+    assert m.survival_rate == 1.0
+    assert m.extra["untimeable_failed_status"] == 1
     assert m.classification == "established-favourable"
     assert 0.0 <= m.deployer_reputation_score <= 100.0
 

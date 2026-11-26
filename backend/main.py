@@ -50,12 +50,13 @@ def create_app() -> FastAPI:
                             "status": t.status} for t in rows]}
 
     @app.get("/api/strategies/status")
-    def strategies_status():
-        cfg = load_strategies()
+    def strategies_status(db: Session = Depends(db_session.get_db)):
+        # Phase 4 (fixes F-17): real per-strategy status from the
+        # data-availability probes + the strategies' own decision
+        # records — no longer a hard-coded "not_started".
+        from strategies.status import strategy_statuses
         return {"paper_only": PAPER_ONLY,
-                "strategies": [{"id": s.get("id"), "name": s.get("name"),
-                                "experimental": bool(s.get("experimental", True)),
-                                "status": "not_started"} for s in cfg.get("strategies", [])]}
+                "strategies": strategy_statuses(db)}
 
     return app
 

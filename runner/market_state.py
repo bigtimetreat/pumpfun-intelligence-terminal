@@ -74,6 +74,7 @@ from typing import Optional
 
 from execution import bonding_curve_simulator as curve
 from execution import pumpswap_simulator as pumpswap
+from ingestion.data_classification import MARKET_STATE_CLASS
 from intelligence.common import naive
 
 log = logging.getLogger("runner.market_state")
@@ -138,7 +139,10 @@ class ReconstructedStateProvider:
         if state is None or isinstance(state, pumpswap.PoolState):
             return state
         spot = state.spot_price
-        sol_reserve = max(state.net_sol_bought, 0.0)
+        # On-chain, the 0.015 SOL migration fee is deducted from the curve
+        # before the SOL moves to the pool (Phase 7 / F-37): seed the pool
+        # with what actually arrives, not what the curve raised.
+        sol_reserve = max(state.net_sol_bought - curve.MIGRATION_FEE_SOL, 0.0)
         if spot <= 0 or sol_reserve <= 0:
             # Graduated with no SOL raised on our tracked curve: no honest
             # pool can be derived.
@@ -234,6 +238,31 @@ class ReconstructedStateProvider:
     def last_observation_at(self, mint: str) -> Optional[datetime]:
         return self._last_observation_at.get(mint)
 
+    def observation_age_seconds(
+        self, mint: str, now: Optional[datetime] = None,
+    ) -> Optional[float]:
+        """Seconds since this mint's state last absorbed a real
+        observation. None when it never has — the state is then pure
+        launch-constant reconstruction and must not be read as a
+        current market value."""
+        last = self._last_observation_at.get(mint)
+        if last is None:
+            return None
+        from datetime import datetime as _dt, timezone as _tz
+        current = naive(now) if now is not None else naive(
+            _dt.now(_tz.utc))
+        return max(0.0, (current - last).total_seconds())
+
+    def is_stale(
+        self, mint: str, max_age_seconds: float,
+        now: Optional[datetime] = None,
+    ) -> bool:
+        """True when the state has no observation at all, or its last
+        observation is older than ``max_age_seconds``. Stale
+        reconstructed state is never a current price (Phase 3 rule)."""
+        age = self.observation_age_seconds(mint, now)
+        return age is None or age > max_age_seconds
+
     def last_usd_price(self, mint: str) -> Optional[float]:
         return self._last_usd_price.get(mint)
 
@@ -250,6 +279,15 @@ class ReconstructedStateProvider:
         state = self._states.get(mint)
         if state is None:
             return None
+        # Phase 3: exported snapshots are RECONSTRUCTED model state —
+        # labelled as such, with the last real observation time so
+        # consumers can judge staleness instead of trusting the export
+        # timestamp as freshness.
+        common = {
+            "seed_source": self._seed_source.get(mint),
+            "data_class": MARKET_STATE_CLASS,
+            "last_observation_at": self._last_observation_at.get(mint),
+        }
         if isinstance(state, curve.CurveState):
             return {
                 "mint": mint, "venue": "curve",
@@ -258,7 +296,7 @@ class ReconstructedStateProvider:
                 "real_tokens_remaining": state.real_tokens_remaining,
                 "sol_reserve": None, "token_reserve": None,
                 "spot_price_sol": state.spot_price,
-                "seed_source": self._seed_source.get(mint),
+                **common,
             }
         return {
             "mint": mint, "venue": "pumpswap",
@@ -267,5 +305,5 @@ class ReconstructedStateProvider:
             "sol_reserve": state.sol_reserve,
             "token_reserve": state.token_reserve,
             "spot_price_sol": state.spot_price,
-            "seed_source": self._seed_source.get(mint),
+            **common,
         }

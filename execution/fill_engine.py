@@ -35,6 +35,10 @@ class Order:
     token_quantity: float | None = None  # SELL: tokens to sell
     assumed_latency_ms: float = 900.0
     client_order_id: str | None = None
+    # Phase 7 (F-63): strategy variant that originated the order. The
+    # executor keys positions/ledger/caps by (strategy, variant)
+    # portfolio; None = the strategy's own (unvarianted) portfolio.
+    variant: str | None = None
 
     @property
     def landing_time(self) -> datetime:

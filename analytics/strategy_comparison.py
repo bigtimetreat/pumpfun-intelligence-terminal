@@ -18,7 +18,7 @@ class StrategyRow:
     strategy: str
     trades: int
     net_pnl_sol: float
-    win_rate: str            # Percentage str — always carries (n=...)
+    win_rate: str            # Percentage str — always carries (n=...); n = closed trades only
     net_expectancy_sol: float | None
     profit_factor: float | None
     max_drawdown_sol: float
@@ -26,6 +26,8 @@ class StrategyRow:
     unsellable_rate: str     # Percentage str — always carries (n=...)
     sample_size: int
     status: str | None = None
+    open_trades: int = 0     # still-open trades, reported separately (never counted as losses)
+    closed_trades: int = 0
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)
@@ -50,23 +52,27 @@ def build_comparison(metrics_by_strategy: dict[str, MetricsBundle],
             unsellable_rate=str(m.unsellable_rate),
             sample_size=m.trades,
             status=(statuses or {}).get(sid),
+            open_trades=m.open_trades,
+            closed_trades=m.closed_trades,
         ))
     return rows
 
 
 def comparison_to_markdown(rows: list[StrategyRow]) -> str:
-    header = ("| Strategy | Status | Trades (n) | Net SIMULATED P&L (SOL) | "
+    header = ("| Strategy | Status | Trades (n) | Closed trades | Open trades | "
+              "Net SIMULATED P&L (SOL) | "
               "Win rate | Expectancy (SOL) | Profit factor | Max drawdown (SOL) | "
               "Unsellable rate |")
-    sep = "|---|---|---|---|---|---|---|---|---|"
+    sep = "|---|---|---|---|---|---|---|---|---|---|---|"
     lines = [header, sep]
     for r in rows:
         pf = f"{r.profit_factor:.2f}" if r.profit_factor not in (None, float("inf")) else "n/a"
         exp = f"{r.net_expectancy_sol:+.4f}" if r.net_expectancy_sol is not None else "n/a"
         lines.append(
             f"| {r.strategy} | {r.status or '—'} | {r.trades} | "
+            f"{r.closed_trades} | {r.open_trades} | "
             f"{r.net_pnl_sol:+.4f} | {r.win_rate} | {exp} | {pf} | "
             f"{r.max_drawdown_sol:.4f} | {r.unsellable_rate} |")
     if not rows:
-        lines.append("| (no strategies) | — | 0 | +0.0000 | n/a (n=0) | n/a | n/a | 0.0000 | n/a (n=0) |")
+        lines.append("| (no strategies) | — | 0 | 0 | 0 | +0.0000 | n/a (n=0) | n/a | n/a | 0.0000 | n/a (n=0) |")
     return "\n".join(lines)

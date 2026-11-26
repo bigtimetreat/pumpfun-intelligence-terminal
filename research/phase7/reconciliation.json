@@ -1,0 +1,332 @@
+{
+  "fee_decomposition_check": {
+    "checked": 203,
+    "within_1e-9": 203,
+    "max_abs_err": 4.336808689942018e-19,
+    "worst": {
+      "fill_id": 115,
+      "side": "BUY",
+      "err": 4.336808689942018e-19
+    }
+  },
+  "network_constant_sol": 0.001505,
+  "n_trades_total": 104,
+  "n_closed": 99,
+  "n_open": 5,
+  "n_reconciled_exact_1e-9": 84,
+  "n_with_deltas": 15,
+  "deltas": [
+    {
+      "trade_id": 1,
+      "mint": "CkPUVbXPHrNJHfEkWHfVogbxe81pQnbm5tCWXroMpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-24 21:17:51.594892",
+      "closed_at": "2026-11-24 21:21:44.660788",
+      "recorded_pnl": -0.016802390253534215,
+      "fills_pnl": -0.018307390253534214,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 2,
+      "mint": "931bYLJyTDteQDiKPFTHjFZExgrQTL4CwWcxqrzcpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-24 21:18:05.097594",
+      "closed_at": "2026-11-25 00:20:37.557198",
+      "recorded_pnl": -0.003887533854754946,
+      "fills_pnl": -0.005392533854754945,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 3,
+      "mint": "8HWkpBHD9hPwmvE5Pzg8oZiDfiG1eY95vQFyRrbMpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-24 21:18:07.570725",
+      "closed_at": "2026-11-25 00:20:41.030480",
+      "recorded_pnl": -0.0028233441196911305,
+      "fills_pnl": -0.00432834411969113,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 4,
+      "mint": "HsR5UyghMVi96a6hHzaTEyCxcTWpSLdV86kmPLEbdewo",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-24 21:19:45.452324",
+      "closed_at": "2026-11-25 00:20:41.690708",
+      "recorded_pnl": -0.0028504736083938623,
+      "fills_pnl": -0.004355473608393862,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 5,
+      "mint": "8crqUCNJxFFPjZquHYG6TXEqNxkQDw7CJ4E8UTNgpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-24 21:20:08.802194",
+      "closed_at": "2026-11-25 00:23:32.162762",
+      "recorded_pnl": -0.0042927503345580875,
+      "fills_pnl": -0.005797750334558087,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 6,
+      "mint": "FPgMcAzHXT13rE1mm4saokpCMjm6MheV93R7pC3Lpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-24 21:21:46.441748",
+      "closed_at": "2026-11-25 00:23:34.888469",
+      "recorded_pnl": -0.003120479670949937,
+      "fills_pnl": -0.004625479670949936,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 13,
+      "mint": "e1jwyyPE3aGgNr3Arknii2xV1m3GKPGWMGE5VSnpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 01:47:54.589029",
+      "closed_at": "2026-11-26 17:56:40.578190",
+      "recorded_pnl": -0.002814385337952946,
+      "fills_pnl": -0.004319385337952945,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 14,
+      "mint": "4EiYuppwc2MhNEogzqTuDoLEynemcTbxbhPHTG3vpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 01:51:35.815152",
+      "closed_at": "2026-11-26 17:56:40.578190",
+      "recorded_pnl": -0.002813461030995633,
+      "fills_pnl": -0.004318461030995632,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 15,
+      "mint": "Fo6XrcKY88JxMiKqRGmHg6ukQf3HAFMeE3txZ9Expump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 02:35:47.829535",
+      "closed_at": "2026-11-26 17:50:23.629022",
+      "recorded_pnl": -0.0028171213919260807,
+      "fills_pnl": -0.00432212139192608,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 16,
+      "mint": "Fw3nfmNUNV9zWmhF3KMnQ27HYJ3hFvNZrBCSmyWApump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 02:37:25.226941",
+      "closed_at": "2026-11-26 17:20:17.027801",
+      "recorded_pnl": -0.002811660969718105,
+      "fills_pnl": -0.004316660969718104,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 17,
+      "mint": "3RebPa8sSywh84JAyTpkZrBdYangcqHNVfd65MGFpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 02:46:13.430853",
+      "closed_at": "2026-11-26 17:18:36.735078",
+      "recorded_pnl": -0.0028194355697973295,
+      "fills_pnl": -0.004324435569797329,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 23,
+      "mint": "fjhe65vqdTY5FfQ11pHALcM6SShsT1Uay51x5Fdpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 02:49:57.468325",
+      "closed_at": "2026-11-26 17:40:21.759431",
+      "recorded_pnl": -0.002820328283056804,
+      "fills_pnl": -0.0043253282830568035,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 24,
+      "mint": "tZWobkq8zTLi3nzgTzkFXXwxrYcgN4aiYU2ZHfspump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 02:49:23.792895",
+      "closed_at": "2026-11-26 17:40:21.759431",
+      "recorded_pnl": -0.0028203278726781147,
+      "fills_pnl": -0.004325327872678114,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 25,
+      "mint": "DjEU2Z2UsLn5hJD31coVpyiEJr4nTxmDRRVjMxEHpump",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 02:42:28.530248",
+      "closed_at": "2026-11-26 17:48:39.197176",
+      "recorded_pnl": -0.0028194355697973295,
+      "fills_pnl": -0.004324435569797329,
+      "delta": -0.0015049999999999994
+    },
+    {
+      "trade_id": 26,
+      "mint": "D3ajXcDNSWr9QwVoAsNphrGE3Z3ACvByM8N6Ay79ntRp",
+      "strategy": "launch_sniper",
+      "n_buy_fills": 1,
+      "n_sell_fills": 1,
+      "opened_at": "2026-11-25 02:42:12.152325",
+      "closed_at": "2026-11-26 17:48:39.197176",
+      "recorded_pnl": -0.0028200141216009125,
+      "fills_pnl": -0.004325014121600912,
+      "delta": -0.0015049999999999994
+    }
+  ],
+  "delta_distribution": {
+    "p5": -0.0015049999999999994,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p95": 0.0
+  },
+  "total_recorded_pnl_sol": -0.44165502201529827,
+  "total_fills_pnl_sol": -0.4642300220152982,
+  "wins_recorded": 0,
+  "wins_fills": 0,
+  "live_reference": {
+    "n_closed": 99,
+    "wins": 0,
+    "win_rate": 0.0,
+    "expectancy_sol": -0.004689192141568669,
+    "expectancy_pct_of_stake": -9.934729113492944,
+    "profit_factor": 0.0,
+    "total_net_sol": -0.4642300220152982
+  },
+  "n_closed_multi_sell_fills": 0,
+  "partial_exit_trades": [],
+  "duplicate_episode_groups": {
+    "('launch_sniper', 'DjEU2Z2UsLn5hJD31coVpyiEJr4nTxmDRRVjMxEHpump', '2026-11-25 02:42:28.530248')": 2,
+    "('launch_sniper', '9Emgd3FJBTwcNzu7URXyEtrxSCzTLaF3E49UwkbvKkof', '2026-11-25 02:57:23.100000')": 2,
+    "('launch_sniper', '6aUCCanRSB9uNmqHHbdKdKYAijUrwnfWE2FqzmcnQGxN', '2026-11-25 02:57:20.100000')": 2,
+    "('launch_sniper', 'FWAWiEaa1cbjx9WjvKken5rCcW7WuZjdLvNhasJVpump', '2026-11-25 02:53:39.757176')": 2,
+    "('launch_sniper', '4jv9u4haefeW7qGCEbkah6xrbzzQqE3MT25HfXobpump', '2026-11-25 02:53:19.048141')": 2
+  },
+  "n_duplicate_episode_groups": 5,
+  "unclaimed_fill_ids": [],
+  "open_position_checks": [
+    {
+      "trade_id": 98,
+      "mint": "69sVS5Gpjy2T3FwXrufjDP839izpGcb3JZWaNpqCpump",
+      "position_status": "OPEN",
+      "position_qty": 1664467.1513006687,
+      "fills_net_qty": 1664467.1513006687,
+      "qty_delta": 0.0,
+      "n_buy_fills": 1,
+      "n_sell_fills": 0
+    },
+    {
+      "trade_id": 99,
+      "mint": "FY6dCGi83bqndHJ8ce9yBq9fTRB5Vkw3qZgWrqEtBTyB",
+      "position_status": "OPEN",
+      "position_qty": 1382976.7313370705,
+      "fills_net_qty": 1382976.7313370705,
+      "qty_delta": 0.0,
+      "n_buy_fills": 1,
+      "n_sell_fills": 0
+    },
+    {
+      "trade_id": 100,
+      "mint": "AZW8ga7Zdnx1L8S7C8WSpKj3Tq3XkZDqSxRATbefpump",
+      "position_status": "OPEN",
+      "position_qty": 1560655.6263411045,
+      "fills_net_qty": 1560655.6263411045,
+      "qty_delta": 0.0,
+      "n_buy_fills": 1,
+      "n_sell_fills": 0
+    },
+    {
+      "trade_id": 103,
+      "mint": "GoVjqydY968XgwqKQFRTDd85G5jB8Xxs6YBCVr8Tpump",
+      "position_status": "OPEN",
+      "position_qty": 1664639.473527193,
+      "fills_net_qty": 1664639.473527193,
+      "qty_delta": 0.0,
+      "n_buy_fills": 1,
+      "n_sell_fills": 0
+    },
+    {
+      "trade_id": 104,
+      "mint": "3mgG1xKF8JoTTxz2XyrwXqvBptBUDeY5VDLjyPTSpump",
+      "position_status": "OPEN",
+      "position_qty": 1664531.8093580008,
+      "fills_net_qty": 1664531.8093580008,
+      "qty_delta": 0.0,
+      "n_buy_fills": 1,
+      "n_sell_fills": 0
+    }
+  ],
+  "f62": {
+    "distinct_entry_prices_closed": 39,
+    "launch_constant_entry_count": 26,
+    "top_entry_prices": [
+      {
+        "price": 2.835689734311077e-08,
+        "count": 26
+      },
+      {
+        "price": 2.8375557594147545e-08,
+        "count": 6
+      },
+      {
+        "price": 2.8892528138444105e-08,
+        "count": 5
+      },
+      {
+        "price": 2.8468950932595744e-08,
+        "count": 5
+      },
+      {
+        "price": 2.854377607494124e-08,
+        "count": 4
+      }
+    ],
+    "distinct_exit_prices_closed": 52,
+    "top_exit_prices": [
+      {
+        "price": 2.7652405674742335e-08,
+        "count": 25
+      },
+      {
+        "price": 2.7670602335168518e-08,
+        "count": 5
+      },
+      {
+        "price": 2.7761675432864266e-08,
+        "count": 5
+      },
+      {
+        "price": 2.817472939250482e-08,
+        "count": 3
+      },
+      {
+        "price": 2.7834641638079904e-08,
+        "count": 3
+      }
+    ]
+  }
+}

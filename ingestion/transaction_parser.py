@@ -34,6 +34,7 @@ from typing import Any, Optional
 from sqlalchemy.exc import IntegrityError
 
 from backend.database.schema import Token, TokenEvent
+from ingestion.data_classification import classify_token_event
 
 # pump.fun program ID (spec Part 4: verify program IDs; this is the
 # well-known pump.fun program address used by the public RPC fallback).
@@ -232,6 +233,36 @@ def is_pump_create_logs(logs: Any) -> bool:
         for line in text
     )
     return mentions_program and is_create
+
+
+# Exact Anchor log lines for the pump.fun trade instructions. As with
+# creates, the match must be EXACT: a substring match fires on
+# unrelated instructions from other programs in the same transaction.
+_TRADE_LOG_LINES = (
+    "Program log: Instruction: Buy",
+    "Program log: Instruction: BuyExactSolIn",
+    "Program log: Instruction: Sell",
+    "Program log: Instruction: SellExactTokensOut",
+)
+
+
+def is_pump_trade_logs(logs: Any) -> bool:
+    """True when a log set looks like a pump.fun buy/sell instruction.
+
+    Phase 3 prototype evidence: the Solana ``logsSubscribe`` fallback
+    stream already carries these notifications for EVERY pump.fun
+    trade, for free — but a log notification names no mint and no
+    trader, so trades can be COUNTED from it, never attributed. Buyer
+    attribution would need a ``getTransaction`` fetch per trade, which
+    the shared, rate-limited public RPC cannot sustain at firehose
+    volume (see DATA_PROVIDER_AUDIT.md).
+    """
+    if not isinstance(logs, (list, tuple)):
+        return False
+    text = [str(line) for line in logs]
+    mentions_program = any(PUMP_PROGRAM_ID in line for line in text)
+    is_trade = any(line.strip() in _TRADE_LOG_LINES for line in text)
+    return mentions_program and is_trade
 
 
 def parse_solana_logs_notification(
@@ -482,6 +513,13 @@ def persist_token_created(session_factory, record: TokenCreated) -> bool:
     The raw payload is written to ``token_events`` before the interpreted
     ``tokens`` row. A duplicate signature (unique constraint) is handled
     gracefully and reported as ``False``.
+
+    Phase 3 provenance (F-41): ``observed_at`` is the PROVIDER
+    observation time and ``processed_at`` is OUR local processing time
+    — previously the two were merged into ``observed_at``. The row's
+    ``data_class`` records how the event is known (CONFIRMED when the
+    transaction itself was fetched and decoded, OBSERVED when a
+    provider merely reported it — see ingestion/data_classification).
     """
     if not record.signature:
         return False
@@ -501,6 +539,16 @@ def persist_token_created(session_factory, record: TokenCreated) -> bool:
             slot=record.slot,
             event_time=record.event_time,
             observed_at=record.provider_observation_time or record.local_processing_time,
+            processed_at=record.local_processing_time,
+            data_class=classify_token_event(
+                record.source, record.event_type,
+                mint_known=record.mint is not None,
+                has_chain_time=record.event_time is not None,
+                decoded_from_transaction=(
+                    record.source == SOURCE_SOLANA_WS
+                    and record.mint is not None
+                    and record.event_time is not None),
+            ),
             source=record.source,
             raw_payload=json.dumps(record.raw_payload, default=str),
         ))
@@ -556,6 +604,11 @@ def persist_migration(session_factory, record: MigrationRecord) -> bool:
                 slot=record.slot,
                 event_time=record.event_time,
                 observed_at=record.provider_observation_time or record.local_processing_time,
+                processed_at=record.local_processing_time,
+                data_class=classify_token_event(
+                    record.source, "MIGRATION",
+                    mint_known=record.mint is not None,
+                    has_chain_time=record.event_time is not None),
                 source=record.source,
                 raw_payload=json.dumps(record.raw_payload, default=str),
             ))

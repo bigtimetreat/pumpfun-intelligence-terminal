@@ -87,4 +87,9 @@ def test_health_endpoint_paper_only(tmp_path, monkeypatch):
         assert client.get("/api/tokens").json() == {"tokens": []}
         strat = client.get("/api/strategies/status").json()
         assert len(strat["strategies"]) == 5
-        assert all(s["status"] == "not_started" for s in strat["strategies"])
+        # Phase 4 (F-17 fix): statuses are computed from data-availability
+        # probes + decision records, never the old hard-coded
+        # "not_started". On this empty test DB every strategy honestly
+        # reports DATA_SOURCE_UNAVAILABLE.
+        assert all(s["status"] in ("EVALUATING", "DATA_SOURCE_UNAVAILABLE")
+                   for s in strat["strategies"])

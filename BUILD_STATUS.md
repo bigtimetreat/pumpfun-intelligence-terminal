@@ -2,8 +2,34 @@
 
 Paper-trading research platform. No real-money transactions, no wallet keys, no signing code — enforced by design (no such code exists in this repo).
 Started: 2026-11-24, on Garret Friesen's explicit full-build authorization.
+Updated: 2026-11-26 (Phase 10 documentation consolidation) to the post-programme state below. Anything that could not be verified from the phase reports is marked as such.
 
-## Phase status (Document 1, Part 21 build order)
+## Current state (post-programme, 2026-11-26)
+
+- **Test suite: 331 passed** (pre-Phase-10; Phase 10 changes documentation only). Growth through the audit/fix programme: 174 (pre-programme) → 200 (Phase 2) → 217 (Phase 3) → 230 (Phase 4) → 238 (Phase 5) → 253 (Phase 6) → 302 (Phase 7) → 312 (Phase 8) → 331 (Phase 9).
+- **Live paper record at Phase 9 close (2026-11-26 ~21:57 UTC): 105 closed trades, 0 wins, net −0.484718 SOL; 10 open positions.** The record is live and changes as the runner trades; these numbers are the Phase 9 close snapshot, not a current quote. All closed trades are paper fills from `launch_sniper` variants (balanced, plus dev_buy_zero's first fills after the Phase 7 F-63 fix). **No strategy has ever made a profitable closed trade, and no configuration tested in Phases 5–8 cleared the Part 22 gates** — balanced is VALIDATED AS FAILING; every other strategy/variant is UNVALIDATED (see EXPERIMENT_RESULTS.md).
+- **Supervision:** systemd — runner service (`Restart=always`) + watchdog timer (5 min, rebuilt in Phase 2 on the real `system_health` heartbeat, fail-safe on measurement failure) + daily backup timer (Python online-backup API, verified, 14-day pruning) + daily log-rotation timer. Unit copies live in `scripts/systemd/` and must be reinstalled after a VM replacement (VM replacements wipe `/etc/systemd/system`; this has happened and been recovered from twice — see KNOWN_ISSUES.md).
+- **Dashboard:** live at https://pfterm.pages.dev (Cloudflare Pages + Worker API https://pf-term-api.bigtimetreat.workers.dev + D1 snapshot store); the runner pushes an authenticated snapshot every ~5 min. Phase 9 added the strategy-status, execution-assumptions, experiment-results and data-quality sections and view-time heartbeat age / STALE discipline (DASHBOARD_AUDIT.md).
+- **Repository:** published at github.com/bigtimetreat/pumpfun-intelligence-terminal (as recorded in COMPREHENSIVE_AUDIT.md; the remote state was not re-verified from this VM in Phase 10).
+
+## Audit/fix programme (2026-11-26) — Phases 1–9, all complete
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Full audit, no modifications (COMPREHENSIVE_AUDIT.md, ROOT_CAUSE_REPORT.md) | ✅ DONE — 22 confirmed bugs, 9 likely bugs, 19 design limitations, 9 data-source limitations, 5 strategy hypotheses catalogued (F-01…F-63) |
+| 2 | Reliability (RELIABILITY_REPORT.md) | ✅ DONE — root cause of the ~39 h provider outage proven and fixed (systemd unit lacked egress-proxy variables; values copied to `.env` programmatically, startup WARNING added); watchdog rebuilt fail-safe; PumpPortal re-probe every 120 s + 60 s idle-data watchdog; backoff with jitter; per-endpoint rate limiters; single-instance flock; WAL + busy_timeout; backups rebuilt on the Python online-backup API; log-rotation timers. Suite 174 → 200 |
+| 3 | Data ingestion (DATA_PROVIDER_AUDIT.md, DATA_QUALITY_REPORT.md) | ✅ DONE — `ingestion/data_classification.py` + `ingestion/data_quality.py` created; event provenance stamping (chain time / slot / signature / receipt / processing kept separate); bounded priority queue with backpressure; F-59 delivery-based provider-health semantics; DexScreener txn counts captured; definitive verdict: no free provider can supply per-trade/buyer data at firehose scale. Suite 200 → 217 |
+| 4 | Strategies (STRATEGY_AUDIT.md) | ✅ DONE — `strategies/availability.py` created (per-strategy DATA SOURCE UNAVAILABLE reporting); F-14 suspicious-creator classifier string fixed in `strategies/launch_sniper.py`; `strategies/status.py` serves real per-strategy status (F-17); `largest_bundle_group_size` wired in the feature engine. No threshold changed; no strategy was made to trade. Suite 217 → 230 |
+| 5 | First-block sniper research (FIRST_BLOCK_RESEARCH.md) | ✅ DONE — `backtesting/first_block_experiment.py` research harness (no live-path change). Verdict: sub-second decisions are not observable from this environment (median receipt latency ~11 s where measurable); every filter configuration loses after costs in- and out-of-sample; the dev-buy = 0 exception does not replicate (loses least, does not profit). Suite 230 → 238 |
+| 6 | Deployer intelligence (DEPLOYER_INTELLIGENCE_AUDIT.md) | ✅ DONE — as-of leak fixes in `metrics_as_of` (F-46/F-27/F-28); `intelligence/deployer_profile.py` + `intelligence/relationship_builder.py` created (48 relationship rows produced: 30 STRONG INFERENCE, 18 WEAK, 0 CONFIRMED); new decision features `historical_survival_rate` + `deployer_launches_24h/7d`; 5 of 16 spec fields buildable as-of, 3 partial, 8 not buildable from stored data. Suite 238 → 253 |
+| 7 | Execution & exits (EXECUTION_AUDIT.md, EXIT_RESEARCH.md) | ✅ DONE — F-07 partial-exit PnL, F-08 `sold_half_at_2x` post-fill confirm, F-10 `rebuild_ledger()`, F-35 exit-bookkeeping columns, F-33 exit-value triggers, F-34 sweep covers all positions + staleness persisted, F-15 `risk_limits.yaml` wired into ExitManager, F-37 migration-fee deduction, F-63 `(strategy, variant)` portfolio keys + live migration (104/104 trades attributed to balanced; dev_buy_zero opened its first positions). Net PnL reconciliation: 84/99 closed trades exact, 15 deltas of exactly −0.001505 SOL, zero unexplained. Exit research: no tested exit model is profitable out-of-sample; no live exit-model replacement adopted. Suite 253 → 302 |
+| 8 | Backtesting & research (EXPERIMENT_RESULTS.md) | ✅ DONE — `backtesting/phase8_experiments.py` + pre-registration (written before any experiment ran). All five sniper configurations FAIL the Part 22 gates on the same two gates (expectancy, profit factor); corrected as-of rerun **upheld Phase 5** (the deployer filter still does not help; the Phase 5 result was not a leakage artefact); walk-forward degenerated to 2 windows, all FAIL. `chronological_splits` final-timestamp bug fixed (B-1). Suite 302 → 312 |
+| 9 | Dashboard & operational reporting (DASHBOARD_AUDIT.md) | ✅ DONE — five new snapshot sections (strategy_statuses, execution_assumptions, experiment_results, data_quality, runner_status rendering); view-time heartbeat age; STALE banner discipline; zero-count rendering fix; win-rate closed-only fix in `backtesting/performance_metrics.py` (Phase 8 flaw B-7). Deployed and live-verified. Suite 312 → 331 |
+| 10 | Documentation consolidation + commit | 🔄 IN PROGRESS — CHANGELOG.md rewritten for Phases 2–9; BUILD_STATUS.md, KNOWN_ISSUES.md, REVIEW_BRIEF.md brought current (this update) |
+
+## Original build (2026-11-24 – 2026-11-25) — pre-programme phase status
+
+*Kept from the pre-programme BUILD_STATUS. The "Phase N" numbering below is the original Document 1 Part 21 build order and does not match the audit/fix programme numbering above.*
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -28,6 +54,7 @@ Unavailable without signup/paid: Helius (no key held), Shyft/Bitquery streaming,
 ## Honesty log
 - Thresholds in config/strategies.yaml are the spec's experimental settings, labelled experimental — not proven values.
 - Sub-second historical backtesting is impossible with free data; the entry-timing experiment validates on forward-collected live data only.
+- Programme addendum (2026-11-26): every strategy configuration tested under honest fills and full costs lost money after costs, in- and out-of-sample. Nothing in this repository is a proven or profitable trading strategy; the system's value so far is measurement, accounting correctness, and honest reporting.
 
 ## 2026-11-24 (later) — provider-health + dashboard completeness fixes
 - ✅ solana_public_rpc permanent-outage fixed (60 s HTTP probe in both runners; fallback backoff cap 60 s); provider last-success now max-across-rows in dashboard + monitoring (KNOWN_ISSUES #12).

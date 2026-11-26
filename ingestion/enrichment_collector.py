@@ -64,6 +64,8 @@ import time
 from datetime import datetime, timezone
 from typing import Optional
 
+import httpx
+
 from backend.database.schema import (
     AuthoritySnapshot, BundleObservation, FeatureSnapshot, HolderSnapshot,
     LiquiditySnapshot, MarketStateSnapshot, PaperPosition, Token,
@@ -328,13 +330,23 @@ class EnrichmentCollector:
         self.create_tx_per_cycle = create_tx_per_cycle
         self.bundle_per_cycle = bundle_per_cycle
         self.cooldown_seconds = cooldown_seconds
+        # F-05/F-23: the limiters are PER ENDPOINT. One shared limiter
+        # let a public-endpoint lockout block Shyft calls entirely, and
+        # let a Shyft success clear a public lockout it knew nothing
+        # about. A custom limiter (test injection) is used for both.
         if limiter is not None:
-            self.limiter = limiter
-        elif getattr(manager, "shyft_rpc_url", None):
-            # Shyft free tier allows 10 req/s; pace at ~6-7 req/s.
-            self.limiter = RpcRateLimiter(min_interval=0.15, max_interval=2.0)
+            self.limiter_public = limiter
+            self.limiter_shyft = limiter
         else:
-            self.limiter = RpcRateLimiter()
+            self.limiter_public = RpcRateLimiter(
+                min_interval=2.0, max_interval=30.0)
+            # Shyft free tier allows 10 req/s; pace at ~6-7 req/s.
+            self.limiter_shyft = RpcRateLimiter(
+                min_interval=0.15, max_interval=2.0)
+        # Backward compatibility: ``limiter`` aliases the PUBLIC
+        # endpoint's limiter (the endpoint the round-2 lockout
+        # semantics and existing callers/tests refer to).
+        self.limiter = self.limiter_public
         # Shyft suspension state (see module docstring): while
         # monotonic() < _shyft_suspended_until, RPCs go straight to the
         # public endpoint; the suspension doubles per failure (60 s
@@ -348,7 +360,7 @@ class EnrichmentCollector:
         self.stats = {"enriched": 0, "failed": 0, "cycles": 0, "bundled": 0}
 
     # ------------------------------------------------------------------
-    # RPC plumbing (all calls pass through the shared rate limiter)
+    # RPC plumbing (all calls pass through the endpoint's own limiter)
     # ------------------------------------------------------------------
 
     def _rpc_endpoints(self) -> list[str]:
@@ -363,29 +375,37 @@ class EnrichmentCollector:
 
     def _suspend_shyft(self) -> None:
         """Take Shyft out of rotation after a failure (60 s, doubling
-        to a 15 min cap; reset by any Shyft success). Deliberately NOT
-        the limiter lockout: that signal belongs to the public
-        endpoint, and tripping it would block the fallback itself."""
+        to a 15 min cap; reset by any Shyft success). Suspension is
+        collector-side and separate from the per-endpoint limiters:
+        tripping the PUBLIC limiter's lockout for a Shyft failure
+        would block the fallback itself (F-05/F-23)."""
         if self._shyft_suspension <= 0:
             self._shyft_suspension = 60.0
         else:
             self._shyft_suspension = min(900.0, self._shyft_suspension * 2)
         self._shyft_suspended_until = time.monotonic() + self._shyft_suspension
 
+    def _limiter_for(self, url: str) -> RpcRateLimiter:
+        """The limiter owning ``url``'s pacing budget: Shyft is any
+        endpoint other than the manager's public Solana URL (the same
+        test :meth:`_rpc` has always used)."""
+        if url != self.manager.solana_http_url:
+            return self.limiter_shyft
+        return self.limiter_public
+
     async def _rpc(self, client, method: str, params: list,
                    attempts: int = 3):
-        """One RPC call, paced by the shared limiter, trying each
-        endpoint from :meth:`_rpc_endpoints` in order. A Shyft failure
-        suspends Shyft (see :meth:`_suspend_shyft`) and falls through
-        to the public endpoint for this call; public failures keep the
-        round-2 semantics implemented in :meth:`_rpc_via`."""
+        """One RPC call, paced by each endpoint's OWN limiter, trying
+        each endpoint from :meth:`_rpc_endpoints` in order. A Shyft
+        failure suspends Shyft (see :meth:`_suspend_shyft`) and falls
+        through to the public endpoint for this call; public failures
+        keep the round-2 semantics implemented in :meth:`_rpc_via`."""
         last_exc: Optional[Exception] = None
         for url in self._rpc_endpoints():
             is_shyft = url != self.manager.solana_http_url
             try:
                 result = await self._rpc_via(
-                    client, url, method, params, attempts,
-                    penalize=not is_shyft)
+                    client, url, method, params, attempts)
             except RateLimitedError:
                 if is_shyft:
                     self._suspend_shyft()
@@ -404,16 +424,24 @@ class EnrichmentCollector:
         raise last_exc
 
     async def _rpc_via(self, client, url: str, method: str, params: list,
-                       attempts: int, *, penalize: bool):
-        """The per-endpoint attempt loop (round-2 semantics). Transport
-        failures retry in place; a rate-limit response fails the call
-        fast — further attempts would only spend the closed window.
-        ``penalize=False`` (the Shyft endpoint) skips limiter lockouts
-        entirely: Shyft failures are handled by suspension instead, so
-        they can never block the public fallback's pacing."""
+                       attempts: int, *, penalize: bool = True):
+        """The per-endpoint attempt loop (round-2 semantics, split by
+        endpoint in Phase 2). Every pacing action — acquire, penalize,
+        reward — applies ONLY to ``url``'s limiter, so one endpoint's
+        lockout/success can never affect the other's budget (F-05/F-23).
+
+        F-24: transport failures (and HTTP error statuses surfaced by
+        ``raise_for_status``) are NOT rate-limit signals — they retry
+        in place WITHOUT penalizing the limiter, and the last one is
+        raised once attempts are exhausted. A rate-limit response
+        (HTTP 429, or an RPC error body carrying 429 / -32429 / 'too
+        many requests') penalizes this endpoint's limiter and fails
+        the call fast — further attempts would only spend the closed
+        window."""
+        limiter = self._limiter_for(url)
         last_exc: Optional[Exception] = None
         for _ in range(max(1, attempts)):
-            await self.limiter.acquire()  # raises immediately in lockout
+            await limiter.acquire()  # raises immediately in lockout
             try:
                 resp = await client.post(
                     url,
@@ -423,14 +451,18 @@ class EnrichmentCollector:
                 )
             except Exception as exc:  # transport error (proxy hiccup etc.)
                 last_exc = exc
-                if penalize:
-                    self.limiter.penalize()
-                continue
+                continue  # F-24: retry in place, never penalize
             if resp.status_code == 429:
                 if penalize:
-                    self.limiter.penalize()
+                    limiter.penalize()
                 raise RateLimitedError("solana RPC rate limited (HTTP 429)")
-            resp.raise_for_status()
+            try:
+                resp.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                # An HTTP error status is a transport-class failure for
+                # pacing purposes: retry in place, no penalize (F-24).
+                last_exc = exc
+                continue
             body = resp.json()
             error = body.get("error")
             if error:
@@ -439,11 +471,11 @@ class EnrichmentCollector:
                 code = error.get("code") if isinstance(error, dict) else None
                 if code in (429, -32429) or "too many requests" in message.lower():
                     if penalize:
-                        self.limiter.penalize()
+                        limiter.penalize()
                     raise RateLimitedError(
                         f"solana RPC rate limited: {message}")
                 raise RuntimeError(f"{method} RPC error: {error}")
-            self.limiter.reward()
+            limiter.reward()
             return body.get("result")
         assert last_exc is not None
         raise last_exc
@@ -826,7 +858,11 @@ class EnrichmentCollector:
 
     async def _cycle(self) -> None:
         authority_q, holder_q, create_q = self._stage_queues()
-        if not (authority_q or holder_q or create_q):
+        # F-04: Stage D candidates are computed BEFORE the early
+        # return — otherwise the bundle stage is unreachable whenever
+        # the Stage A–C queues happen to be empty.
+        bundle_q = self._bundle_candidates()
+        if not (authority_q or holder_q or create_q or bundle_q):
             return
         async with make_http_client() as client:
             # Stage A: one batched call banks authority snapshots for
@@ -834,17 +870,37 @@ class EnrichmentCollector:
             facts_by_mint: dict[str, dict] = {}
             if authority_q:
                 batch = authority_q[: self.authority_batch]
-                facts_by_mint = await self._fetch_mint_facts(
-                    client, [t.mint for t in batch])
-                for tok in batch:
-                    self._attempted[("auth", tok.mint)] = time.monotonic()
-                    facts = facts_by_mint.get(tok.mint)
-                    if facts is None:
-                        self.stats["failed"] += 1
-                        continue
-                    self._store_authority(tok.mint, facts)
-                    await self._reaudit(tok.mint)
-                    self.stats["enriched"] += 1
+                # F-21: a non-429 failure of the batched fetch must not
+                # abort the whole cycle — log it, count the batch as
+                # failed, and continue with empty facts to Stage B.
+                # RateLimitedError still ends the cycle quietly (the
+                # run loop treats it as "window closed").
+                fetched = True
+                try:
+                    facts_by_mint = await self._fetch_mint_facts(
+                        client, [t.mint for t in batch])
+                except RateLimitedError:
+                    raise
+                except Exception as exc:
+                    fetched = False
+                    facts_by_mint = {}
+                    self.stats["failed"] += len(batch)
+                    for tok in batch:
+                        self._attempted[("auth", tok.mint)] = time.monotonic()
+                    log.warning(
+                        "stage A mint-facts fetch failed for %d mint(s); "
+                        "continuing cycle without them: %s",
+                        len(batch), exc)
+                if fetched:
+                    for tok in batch:
+                        self._attempted[("auth", tok.mint)] = time.monotonic()
+                        facts = facts_by_mint.get(tok.mint)
+                        if facts is None:
+                            self.stats["failed"] += 1
+                            continue
+                        self._store_authority(tok.mint, facts)
+                        await self._reaudit(tok.mint)
+                        self.stats["enriched"] += 1
             # Stage B: holder data, one mint at a time (the expensive
             # stage: 3 calls per mint).
             for tok in holder_q[: self.holder_per_cycle]:
@@ -885,7 +941,9 @@ class EnrichmentCollector:
                     log.warning("create-tx backfill failed for %s: %s",
                                 tok.mint, exc)
             # Stage D: bundle measurements, few per cycle, same budget.
-            for token in self._bundle_candidates()[: self.bundle_per_cycle]:
+            # Iterates the list precomputed at the top of the cycle
+            # (F-04), so it runs even when Stages A–C had no work.
+            for token in bundle_q[: self.bundle_per_cycle]:
                 self._attempted[("bundle", token.mint)] = time.monotonic()
                 try:
                     if await self.bundle_one(client, token):
