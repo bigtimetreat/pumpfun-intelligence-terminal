@@ -1,0 +1,22 @@
+# Provider Compatibility
+
+Created per Document 2 (Part 2B, Section F) and Document 1 Part 2. Populated 2026-11-24. Records the Section E distinction for every provider-linked repo: **free source code is not free data access.** "Free data" below means usable at $0 on an ongoing basis (a free tier with a key counts; a paid plan, purchased credits, or pay-per-call does not).
+
+| Provider / Repository | Free code? | Free data access? | Rate limits (free) | Compatible modules | Fallback | Last verified |
+|---|---|---|---|---|---|---|
+| Solana public RPC (via michaelhly/solana-py) | Yes (MIT) | **Yes** — public endpoint api.mainnet-beta.solana.com | Heavily rate-limited; unsuitable alone for high-rate streaming; WebSocket subscriptions available | ingestion, intelligence | Helius free tier (below) | 2026-11-24 |
+| Helius API (helius-labs/helius-sdk is the TS SDK; we use REST) | Yes (MIT) | **Yes, with limits** — free plan with API key (credit/rate capped). Paid plans exist and are NOT used | Free-tier specifics not re-verified this pass — treat as "low; design for caching + backoff" until confirmed | ingestion (enhanced tx parsing, DAS, webhooks), intelligence (cross-check parsing) | Solana public RPC; own solders-based parser | 2026-11-24 |
+| Helius Laserstream (helius-labs/laserstream-sdk) | Yes (MIT) | **No** — paid streaming product; no free tier verified | n/a | (future) ingestion streaming | Public RPC WebSocket subscriptions | 2026-11-24 |
+| Yellowstone gRPC endpoints (rpcpool/yellowstone-grpc) | Yes (AGPL-3.0) | **No** — endpoint access is paid (Triton/providers) or requires running a validator + Geyser plugin | n/a | (future) ingestion streaming | Public RPC WebSocket subscriptions | 2026-11-24 |
+| Jupiter API (jup-ag/jupiter-swap-api-client is the Rust client; we use REST) | Client code unlicensed; API itself is a service | **Yes** — verified on developers.jup.ag: keyless 0.5 req/s; free API key 1 req/s, unlimited credits; execute endpoints 0 credits on every plan | 0.5 req/s keyless / 1 req/s free key | execution (paper-fill quotes, graduated-token prices), analytics | PumpSwap/Raydium pool math from on-chain state via solders | 2026-11-24 |
+| Raydium (raydium-io/raydium-sdk-V2) | Yes (GPL-3.0) | Yes — data is on-chain via Solana RPC (no Raydium API key) | Bounded by RPC limits | (not adopted) | Jupiter quotes already aggregate Raydium | 2026-11-24 |
+| CoinGecko / GeckoTerminal (coingecko/skills) | Yes (MIT skill) | **Yes, with limits** — free CoinGecko key tier; GeckoTerminal DEX API free | Free tier is low (design for caching); exact current numbers change often — the skill reads live docs, which is its value | ingestion (fallback prices/trending), analytics | Solana-native sources (primary); Jupiter price quotes | 2026-11-24 |
+| Nansen API (nansen-ai/nansen-cli) | Yes (MIT) | **NO — no free data path.** Account-plan credits (paid), x402 pay-per-call from a funded USDC wallet, or MPP pay-per-call. Only schema/completions and 7 feedback reports/week are free | n/a | None — REJECTED | Wallet labels/smart-money scoring built natively in intelligence/ from free on-chain data | 2026-11-24 |
+| Yahoo Finance (ranaroussi/yfinance) | Yes (Apache-2.0) | Yes (unofficial endpoints) | Unofficial; throttling common | None — no Solana/memecoin data exists there | n/a | 2026-11-24 |
+| LLM APIs implied by TauricResearch/TradingAgents and virattt/ai-hedge-fund | Yes (frameworks) | **No** — OpenAI/Anthropic/etc. are pay-per-token; no free tier suitable for continuous agent runs | n/a | auditor/intelligence agent *patterns* only, run on whatever model access the project separately has | Rule-based scoring (scikit-learn) as the always-free baseline | 2026-11-24 |
+| Pump.fun platform data (pump-fun/pump-public-docs as the reference) | Docs unlicensed (read-only) | **Yes** — pump.fun program state is on-chain via Solana RPC; pump.fun's own frontend APIs are unofficial/undocumented and must not be depended on | Bounded by RPC limits | ingestion, intelligence (primary data source) | Helius enhanced parsing as cross-check | 2026-11-24 |
+
+## Free vs paid summary
+- **Genuinely free end-to-end (adopt):** Solana public RPC, Jupiter API free tier, CoinGecko/GeckoTerminal free tier, on-chain pump.fun/PumpSwap data via RPC.
+- **Free tier exists but capped (adopt with caching/backoff):** Helius API.
+- **Free code, paid data (reject or defer):** Nansen (reject), Helius Laserstream (defer), Yellowstone endpoints (defer), hosted LLM APIs behind the agent frameworks (patterns only).
