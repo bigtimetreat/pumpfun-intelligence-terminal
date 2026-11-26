@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/pumpfun.db
+data/*.db
+data/cache/
+*.log
+.pytest_cache/
