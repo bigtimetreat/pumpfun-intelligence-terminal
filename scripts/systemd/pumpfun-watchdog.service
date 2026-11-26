@@ -1,0 +1,5 @@
+[Unit]
+Description=Pump.fun terminal heartbeat watchdog
+[Service]
+Type=oneshot
+ExecStart=/home/hatch/workspace/projects/pumpfun-intelligence/scripts/watchdog.sh

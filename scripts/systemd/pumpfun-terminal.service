@@ -1,0 +1,18 @@
+[Unit]
+Description=Pump.fun Paper Trading Terminal runner (PAPER ONLY, no wallet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/projects/pumpfun-intelligence
+EnvironmentFile=/home/hatch/workspace/projects/pumpfun-intelligence/.env
+ExecStart=/home/hatch/workspace/projects/pumpfun-intelligence/.venv/bin/python -m runner.paper_trader
+ExecStartPost=/bin/sh -c 'echo $MAINPID > /home/hatch/workspace/projects/pumpfun-intelligence/logs/runner.pid'
+Restart=always
+RestartSec=15
+StandardOutput=append:/home/hatch/workspace/projects/pumpfun-intelligence/logs/runner.log
+StandardError=append:/home/hatch/workspace/projects/pumpfun-intelligence/logs/runner.log
+
+[Install]
+WantedBy=multi-user.target
