@@ -1,0 +1,17 @@
+# Pump.fun AI Trading Intelligence Terminal — application settings
+# PAPER TRADING ONLY. paper_only is hard-coded true in code as well;
+# there is no live-trading mode, no wallet, and no signing code anywhere.
+app:
+  name: "Pump.fun AI Trading Intelligence Terminal"
+  version: "0.1.0"
+  phase: "phase-1-foundation"
+paper_only: true
+database:
+  path: "data/pumpfun.db"
+logging:
+  level: "INFO"
+dashboard_sync:
+  enabled: false
+  cloudflare_worker_url: ""        # placeholder — set when Phase 8 dashboard sync is built
+  sync_interval_seconds: 60        # placeholder
+  batch_size: 100                  # placeholder

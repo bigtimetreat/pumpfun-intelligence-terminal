@@ -1,0 +1,18 @@
+# Pump.fun Terminal dashboard Worker — TEMPLATE.
+# Fill in account_id and the D1 database_id after `wrangler d1 create`.
+# NEVER put real secrets in this file: SYNC_TOKEN is set with
+#   npx wrangler secret put SYNC_TOKEN
+name = "pf-term-api"
+main = "worker.js"
+compatibility_date = "2024-12-01"
+account_id = "58f19c8f9d2ee737189eafa2fd52bbde"
+
+[vars]
+# Public origin of the Pages frontend (CORS allow-list). Update after Pages deploy.
+PAGES_ORIGIN = "https://pfterm.pages.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pf-term-db"
+database_id = "a9910dba-c738-4a02-8adc-156d2759e6c9"
+migrations_dir = "../migrations"

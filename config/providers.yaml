@@ -1,0 +1,25 @@
+# Data providers. Do not invent endpoints; only the well-known URLs below are configured.
+# Credentials, when a provider needs one, live ONLY in local environment variables (.env).
+providers:
+  pumpportal:
+    enabled: true
+    websocket_url: "wss://pumpportal.fun/api/data"
+    free_tier: "Free websocket for token creates/migrations; trades are metered. One websocket connection only."
+  solana_public_rpc:
+    enabled: true
+    http_url: "https://api.mainnet-beta.solana.com"
+    websocket_url: "wss://api.mainnet-beta.solana.com"
+    free_tier: "Public RPC, free but rate-limited; primary no-key fallback."
+  shyft:
+    enabled: true
+    http_url_env: "SHYFT_RPC_URL"
+    free_tier: "Free+ plan: unlimited credits, 10 RPC req/sec, HTTP only (no websocket). API key lives only in .env (SHYFT_RPC_URL), never in this file."
+    note: "Primary HTTP JSON-RPC for enrichment/backfill (authorities, holders, create-tx, bundle measurement); public endpoint remains the fallback and the websocket source."
+  dexscreener:
+    enabled: true
+    base_url: "https://api.dexscreener.com"
+    free_tier: "Free REST API, rate-limited (~300 req/min for pairs); enrichment/cross-check only."
+  helius:
+    enabled: false
+    note: "requires key, unavailable"
+    free_tier: "Free tier exists but requires an API key signup; no key is held, so this provider is unavailable."

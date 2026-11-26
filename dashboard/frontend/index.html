@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pump.fun AI Trading Intelligence Terminal — PAPER ONLY</title>
+<link rel="stylesheet" href="styles.css?v=r4-20261125">
+<!-- Worker API base URL. Set to the deployed Worker origin. There is NO static fallback: if the API is unreachable the page says so explicitly. No secrets here. -->
+<script>window.PF_API_BASE = "https://pf-term-api.bigtimetreat.workers.dev";</script>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">PF TERMINAL</div>
+    <div class="brand-sub">Pump.fun AI Trading Intelligence</div>
+    <div class="paper-badge">PAPER TRADING ONLY</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">All P&amp;L is <strong>SIMULATED</strong>.<br>Not real profits.</div>
+  </aside>
+  <main>
+    <header id="topbar">
+      <div id="sys-status"><span class="dot dot-unknown"></span> <span id="sys-status-text">Loading…</span></div>
+      <div id="heartbeat">Last heartbeat: —</div>
+      <div id="snapshot-age">Snapshot: —</div>
+      <button id="refresh-btn" type="button">Refresh</button>
+    </header>
+    <div id="offline-banner" class="hidden">⚠ LOCAL ENGINE OFFLINE — heartbeat is stale or missing. Showing the last received snapshot; data may be out of date.</div>
+    <section id="view"></section>
+  </main>
+</div>
+<script src="app.js?v=r4-20261125"></script>
+</body>
+</html>

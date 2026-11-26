@@ -1,0 +1,13 @@
+# Simulated (paper) risk limits — spec Parts 11 & 19. All values are SIMULATED SOL.
+# The risk manager must operate independently; nothing may override these hard limits.
+risk_limits:
+  initial_bankroll_sol: 10.0          # fictional capital per strategy
+  max_position_size_sol: 0.5          # simulated
+  max_daily_simulated_loss_sol: 1.0   # simulated
+  max_concurrent_positions: 5
+  max_total_exposure_sol: 2.5         # simulated
+  emergency_account_loss_pct: 30      # emergency shutdown threshold (spec Part 11 baseline)
+  stop_loss_pct: 25                   # experimental baseline (spec Part 11)
+  take_profit_2x_sell_pct: 50         # at 2x, sell 50% (experimental baseline)
+  trailing_stop_after_2x_pct: 40      # experimental baseline
+  time_exit_hours: 3                  # experimental baseline

@@ -1,0 +1,55 @@
+:root{
+  --bg:#0b0e13; --panel:#12161f; --panel2:#171c28; --border:#232a3a;
+  --text:#d7dde8; --muted:#8b96a9; --accent:#f5b301; --green:#2fbf71;
+  --red:#e5484d; --amber:#f5a623; --grey:#6b7686; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
+#app{display:flex;min-height:100vh}
+#sidebar{width:230px;flex:0 0 230px;background:var(--panel);border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+.brand{font-size:20px;font-weight:800;letter-spacing:1px;color:var(--accent)}
+.brand-sub{color:var(--muted);font-size:12px}
+.paper-badge{background:#3a2b00;color:var(--accent);border:1px solid var(--accent);text-align:center;padding:5px;border-radius:4px;font-weight:700;font-size:12px}
+#nav{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+#nav button{background:none;border:none;color:var(--text);text-align:left;padding:8px 10px;border-radius:4px;cursor:pointer;font-size:13px}
+#nav button:hover{background:var(--panel2)}
+#nav button.active{background:var(--panel2);color:var(--accent);font-weight:700}
+.side-foot{margin-top:auto;color:var(--muted);font-size:11px;line-height:1.5}
+main{flex:1;min-width:0;padding:0 18px 30px}
+#topbar{display:flex;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+#topbar div{color:var(--muted);font-size:13px}
+#sys-status{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.dot-on{background:var(--green)} .dot-off{background:var(--red)} .dot-unknown{background:var(--grey)}
+#refresh-btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:5px 12px;border-radius:4px;cursor:pointer}
+#offline-banner{background:#3d1113;border:1px solid var(--red);color:#ffb3b5;padding:10px 14px;border-radius:4px;margin-top:14px;font-weight:600}
+.hidden{display:none}
+h2{font-size:18px;margin:20px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+.card .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.card .value{font-size:20px;font-weight:700;margin-top:4px;font-family:var(--mono)}
+.card .note{color:var(--muted);font-size:11px;margin-top:2px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:10px 0 20px}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:top}
+th{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.4px;background:var(--panel2)}
+td.mono,.mono{font-family:var(--mono);font-size:11.5px;word-break:break-all}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.chip-PASS{background:#0e2f1e;color:var(--green)} .chip-FAIL{background:#3d1113;color:var(--red)}
+.chip-WARNING{background:#3a2b00;color:var(--amber)} .chip-UNKNOWN{background:#222936;color:var(--grey)}
+.chip-Running,.chip-ok{background:#0e2f1e;color:var(--green)} .chip-Error,.chip-Stopped{background:#3d1113;color:var(--red)}
+.chip-Degraded{background:#3a2b00;color:var(--amber)}
+.empty{background:var(--panel);border:1px dashed var(--border);border-radius:6px;padding:22px;text-align:center;color:var(--muted);margin:12px 0}
+.warn-banner{background:#3a2b00;border:1px solid var(--amber);color:#ffd98a;padding:10px 14px;border-radius:4px;margin:12px 0}
+input[type=text],select{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:6px 9px;border-radius:4px;margin:6px 0 10px}
+details{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin:6px 0}
+summary{cursor:pointer;color:var(--accent)}
+svg.spark{background:var(--panel2);border-radius:4px}
+#graph-wrap{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:8px;overflow:auto}
+@media (max-width:800px){#sidebar{width:64px;flex-basis:64px}.brand-sub,.side-foot,.paper-badge{display:none}#nav button{font-size:0}#nav button::first-letter{font-size:15px}}
+
+/* Round-2: explicit "not available" wording (e.g. bundle/insider on the
+   free data set) — visually distinct from a measured value or a blank. */
+.na-note { color: #8a94a6; font-style: italic; font-size: 0.85em; }

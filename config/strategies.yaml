@@ -1,0 +1,49 @@
+# Five independent strategies (spec Part 10). ALL thresholds below are
+# EXPERIMENTAL initial settings from the spec — hypotheses to test, not established facts.
+# Every strategy is labelled experimental. None are implemented in Phase 1 (status: not_started).
+initial_bankroll_sol: 10.0   # fictional paper capital, identical per strategy for fair comparison
+strategies:
+  - id: launch_sniper
+    name: "Ultra-Early Launch Sniper (Strategy A)"
+    experimental: true
+    status: not_started
+    thresholds:
+      entry_timing_variants_ms: [200, 400, 600, 900, 1200, 2000, 3000]
+      require_acceptable_creator_history: true
+      require_no_severe_authority_risk: true
+  - id: graduation_dip
+    name: "Graduation Dip Trader (Strategy B)"
+    experimental: true
+    status: not_started
+    thresholds:
+      min_pool_age_minutes: 10
+      min_locked_or_burned_liquidity_pct: 99
+      max_developer_holdings_pct: 5
+      max_top10_concentration_pct: 25
+      max_bundle_group_size: 5
+      max_insider_concentration_pct: 15
+      dip_from_10m_high_pct: 15
+      max_decline_not_a_dip_pct: 35
+      max_5m_unique_sell_to_buy_ratio: 1.5
+  - id: momentum_confirmation
+    name: "Momentum Confirmation (Strategy C)"
+    experimental: true
+    status: not_started
+    thresholds:
+      require_increasing_unique_buyers: true
+      require_improving_buy_sell_imbalance: true
+      require_sustained_activity: true
+  - id: hybrid_adaptive
+    name: "Hybrid Adaptive Sniper (Strategy D)"
+    experimental: true
+    status: not_started
+    thresholds:
+      modes: ["enter_immediately", "wait_slots", "wait_confirmation", "reject"]
+      point_in_time_only: true
+  - id: wallet_following
+    name: "Wallet Following (Strategy E)"
+    experimental: true
+    status: not_started
+    thresholds:
+      simulated_only: true
+      rank_by_risk_adjusted_performance: true
