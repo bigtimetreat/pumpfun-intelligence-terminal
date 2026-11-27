@@ -47,8 +47,12 @@ def test_static_snapshot_file_removed_from_frontend():
 
 def test_assets_cache_busted_r4():
     html = (FRONTEND / "index.html").read_text()
-    assert "app.js?v=r4-" in html
-    assert "styles.css?v=r4-" in html
+    # Phase 9 bumped the tag to r5-20261126 (mandated cache-bust) and the
+    # Winning Trades panel bumped it to r6-20261127; the pin now asserts
+    # the current tag while keeping the round-4 intent: assets are always
+    # referenced with a version query, never bare.
+    assert "app.js?v=r6-" in html
+    assert "styles.css?v=r6-" in html
 
 
 def test_worker_forbids_response_caching():

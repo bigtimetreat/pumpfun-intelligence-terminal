@@ -27,16 +27,44 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from datetime import datetime, timezone
 from typing import Any, Optional
 
 import httpx
 
 from backend.database.schema import MarketObservation, PaperPosition, Token
+from ingestion.data_classification import classify_market_observation
 from ingestion.provider_manager import ProviderManager, make_http_client
 from ingestion.transaction_parser import SOURCE_DEXSCREENER
 
 log = logging.getLogger(__name__)
+
+
+class _DexScreenerGate:
+    """Process-wide DexScreener pacing, shared by ALL pollers (F-39).
+
+    Two independent pollers (this collector and the PumpSwap
+    graduation poller) each used to pace only themselves, so the
+    combined request rate against DexScreener's ~300 req/min budget
+    was nobody's responsibility. This gate serialises the minimum
+    interval across the whole process.
+    """
+
+    def __init__(self, min_interval: float = 0.25):
+        self.min_interval = float(min_interval)
+        self._lock = asyncio.Lock()
+        self._last_request = 0.0
+
+    async def wait(self) -> None:
+        async with self._lock:
+            delay = self._last_request + self.min_interval - time.monotonic()
+            if delay > 0:
+                await asyncio.sleep(delay)
+            self._last_request = time.monotonic()
+
+
+DEXSCREENER_GATE = _DexScreenerGate()
 
 USER_AGENT = (
     "PumpFunIntelligenceTerminal/0.2 "
@@ -51,6 +79,13 @@ def utcnow() -> datetime:
 def _to_float(value: Any) -> Optional[float]:
     try:
         return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _to_int(value: Any) -> Optional[int]:
+    try:
+        return int(value) if value is not None else None
     except (TypeError, ValueError):
         return None
 
@@ -85,12 +120,29 @@ def parse_market_observation(payload: dict, mint: str) -> Optional[dict]:
     if pair is None:
         return None
     volume = pair.get("volume") or {}
+    # Phase 3: the pair payload's ``txns`` windows are the ONLY free
+    # buy/sell activity data available to this system (PumpPortal
+    # trade streams are metered + key-gated). They are transaction
+    # COUNTS per window — never unique buyers, which no free provider
+    # reports — and are stored as counts, labelled as such.
+    txns = pair.get("txns") or {}
+
+    def _window(name: str) -> tuple[Optional[int], Optional[int]]:
+        window = txns.get(name) or {}
+        return _to_int(window.get("buys")), _to_int(window.get("sells"))
+
+    h1_buys, h1_sells = _window("h1")
+    h24_buys, h24_sells = _window("h24")
     return {
         "mint": mint,
         "mark_price": _to_float(pair.get("priceUsd")),
         "estimated_exit_price": None,  # simulator's job, not fabricated here
         "market_cap": _to_float(pair.get("marketCap")),
         "volume": _to_float(volume.get("h24")),
+        "txns_h1_buys": h1_buys,
+        "txns_h1_sells": h1_sells,
+        "txns_h24_buys": h24_buys,
+        "txns_h24_sells": h24_sells,
         "dex_id": pair.get("dexId"),
         "pair_address": pair.get("pairAddress"),
     }
@@ -100,6 +152,7 @@ async def fetch_token_pairs(
     client: httpx.AsyncClient, base_url: str, mint: str
 ) -> dict:
     """GET /latest/dex/tokens/<mint> from DexScreener (documented endpoint)."""
+    await DEXSCREENER_GATE.wait()  # shared budget across pollers (F-39)
     url = f"{base_url.rstrip('/')}/latest/dex/tokens/{mint}"
     resp = await client.get(
         url, headers={"User-Agent": USER_AGENT}, timeout=20.0
@@ -190,6 +243,11 @@ class HistoricalCollector:
                 estimated_exit_price=observation.get("estimated_exit_price"),
                 market_cap=observation.get("market_cap"),
                 volume=observation.get("volume"),
+                txns_h1_buys=observation.get("txns_h1_buys"),
+                txns_h1_sells=observation.get("txns_h1_sells"),
+                txns_h24_buys=observation.get("txns_h24_buys"),
+                txns_h24_sells=observation.get("txns_h24_sells"),
+                data_class=classify_market_observation(SOURCE_DEXSCREENER),
                 observed_at=utcnow(),
                 source=SOURCE_DEXSCREENER,
             ))

@@ -66,8 +66,12 @@ class LaunchSniper(BaseStrategy):
             if status is not None and str(status).lower() not in ("revoked", "none", "null"):
                 return done(REJECT, f"{authority} not revoked: {status} — severe authority risk")
         classification = f.get("creator_classification")
-        if classification == "suspicious":
-            return done(REJECT, "creator classified suspicious from precomputed history")
+        # Phase 4 fix (F-14): classify_creator() returns
+        # "repeatedly-suspicious" for the suspicious category — the old
+        # comparison against "suspicious" could never match, so this
+        # safety REJECT was dead code.
+        if classification == "repeatedly-suspicious":
+            return done(REJECT, "creator classified repeatedly-suspicious from precomputed history")
         dev_buy_pct = f.get("dev_buy_pct")
         if dev_buy_pct is not None and dev_buy_pct > cfg["max_dev_buy_pct"]:
             return done(REJECT, f"dev buy {dev_buy_pct:.1f}% of supply exceeds variant max "

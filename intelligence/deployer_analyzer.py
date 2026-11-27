@@ -8,6 +8,26 @@ Point-in-time discipline (hard requirement): :func:`metrics_as_of` only
 uses launches and observations at or before the supplied timestamp. No
 future data can leak into a historical metric.
 
+Phase 6 as-of semantics (fixing the F-46 leaks): when ``as_of`` is given,
+an outcome counts only if it is *evidenced at or before* ``as_of``:
+
+* graduation requires a stored MIGRATION / GRADUATED / GRADUATION event
+  for the mint at/before ``as_of`` — the token's *current* status is
+  never projected backwards (previously a token that migrated after
+  ``as_of`` counted as graduated at ``as_of``);
+* failure has no event source in stored data and a token's current
+  FAILED-family status carries no timestamp, so as-of failure is
+  reported as 0 with the untimeable count in
+  ``extra["untimeable_failed_status"]`` rather than leaked;
+* rows whose timestamp is NULL cannot be proven to be at/before
+  ``as_of`` and are excluded (events, holder snapshots, bundle
+  observations alike);
+* ``suspicious_launches`` is counted over the same as-of-filtered
+  bundle rows as the concentration it feeds (previously unfiltered).
+
+With ``as_of=None`` ("now") the legacy current-state semantics apply:
+the present moment is the one time current status is not future data.
+
 Creator categories (Part 5): ``new``, ``established-favourable``,
 ``established-poor``, ``high-frequency``, ``repeatedly-suspicious``,
 ``insufficient-info``. Frequency/suspicion cut-offs below are EXPERIMENTAL
@@ -17,7 +37,7 @@ a high launch count alone never makes a creator "suspicious".
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from backend.database.schema import (
     BundleObservation, Creator, DeployerMetric, HolderSnapshot,
@@ -78,7 +98,9 @@ def _events_by_mint(session, mints, as_of):
     for ev in rows:
         if as_of is not None:
             et = naive(ev.event_time) or naive(ev.observed_at)
-            if et is not None and et > as_of:
+            if et is None or et > as_of:
+                # Phase 6 (F-46): a NULL-time event cannot be proven to
+                # be at/before as_of — excluded, never assumed earlier.
                 continue
         out.setdefault(ev.mint, []).append(ev)
     return out
@@ -95,8 +117,8 @@ def _performance_by_mint(session, mints, as_of):
     for row in rows:
         if row.mark_price is None:
             continue
-        if as_of is not None and naive(row.observed_at) is not None and naive(row.observed_at) > as_of:
-            continue
+        if as_of is not None and (naive(row.observed_at) is None or naive(row.observed_at) > as_of):
+            continue  # Phase 6 (F-46): NULL-time rows are unprovable as-of
         by_mint.setdefault(row.mint, []).append(row.mark_price)
     return {m: (prices[-1] / prices[0] - 1.0) for m, prices in by_mint.items()
             if len(prices) >= 2 and prices[0]}
@@ -160,14 +182,28 @@ def metrics_as_of(session, creator_wallet, as_of=None):
     perfs = _performance_by_mint(session, mints, as_of_n)
 
     graduated = survived = failed = 0
+    untimeable_failed = 0
     first_sales = []
     for tok, t in launches:
         evs = events.get(tok.mint, [])
         types = {(e.event_type or "").upper() for e in evs}
         status_now = (tok.status or "").upper()
-        is_grad = "GRADUATED" in types or "GRADUATION" in types or status_now in (
-            "GRADUATED", "PUMPSWAP_ACTIVE")
-        is_failed = "FAILED" in types or status_now in ("FAILED_OR_UNAVAILABLE", "INACTIVE", "FAILED")
+        if as_of_n is not None:
+            # Phase 6 (F-46): as-of outcomes must be evidenced by events
+            # at/before as_of. Stored migrations are event_type MIGRATION
+            # (the old GRADUATED/GRADUATION type check never matched a
+            # stored event, so graduation came entirely from the token's
+            # CURRENT status — future information at any past as_of).
+            is_grad = bool(types & {"MIGRATION", "GRADUATED", "GRADUATION"})
+            # Failure has no event source and current FAILED status has
+            # no timestamp: untimeable, counted separately, never leaked.
+            is_failed = "FAILED" in types
+            if not is_grad and status_now in ("FAILED_OR_UNAVAILABLE", "INACTIVE", "FAILED"):
+                untimeable_failed += 1
+        else:
+            is_grad = "GRADUATED" in types or "GRADUATION" in types or status_now in (
+                "GRADUATED", "PUMPSWAP_ACTIVE")
+            is_failed = "FAILED" in types or status_now in ("FAILED_OR_UNAVAILABLE", "INACTIVE", "FAILED")
         graduated += int(is_grad)
         failed += int(is_failed and not is_grad)
         survived += int(not is_failed)
@@ -199,19 +235,27 @@ def metrics_as_of(session, creator_wallet, as_of=None):
     holders = (session.query(HolderSnapshot).filter(HolderSnapshot.mint.in_(mints)).all())
     dev_holds = [h.developer_holdings_pct for h in holders
                  if h.developer_holdings_pct is not None
-                 and (as_of_n is None or naive(h.snapshot_at) is None or naive(h.snapshot_at) <= as_of_n)]
+                 and (as_of_n is None or (naive(h.snapshot_at) is not None
+                                          and naive(h.snapshot_at) <= as_of_n))]
     if dev_holds:
         m.developer_holdings_at_launch = round(sum(dev_holds) / len(dev_holds), 4)
 
     bundles = (session.query(BundleObservation).filter(BundleObservation.mint.in_(mints)).all())
+    if as_of_n is not None:
+        # Phase 6 (F-46): ONE as-of-filtered bundle set feeds both the
+        # concentration and suspicious_launches (previously the latter
+        # was counted over ALL bundle rows regardless of as_of), and a
+        # NULL observed_at cannot be proven at/before as_of.
+        bundles = [b for b in bundles
+                   if naive(b.observed_at) is not None and naive(b.observed_at) <= as_of_n]
     concs = [b.estimated_bundle_concentration for b in bundles
-             if b.estimated_bundle_concentration is not None
-             and (as_of_n is None or naive(b.observed_at) is None or naive(b.observed_at) <= as_of_n)]
+             if b.estimated_bundle_concentration is not None]
     if concs:
         m.historical_insider_concentration = round(sum(concs) / len(concs), 4)
     m.suspicious_launches = sum(
         1 for b in bundles
         if (b.estimated_bundle_concentration or 0) >= SUSPICIOUS_INSIDER_CONCENTRATION)
+    m.extra["untimeable_failed_status"] = untimeable_failed
     m.extra["performance_sample_size"] = len(perfs)
     m.extra["first_sale_sample_size"] = len(first_sales)
 
@@ -227,19 +271,33 @@ def metrics_as_of(session, creator_wallet, as_of=None):
 
 
 def compute_and_store(session, creator_wallet, as_of=None):
-    """Compute metrics_as_of and persist a deployer_metrics row + creator row."""
+    """Compute metrics_as_of and persist a deployer_metrics row + creator row.
+
+    Phase 6 (F-27): the stored row is ALWAYS stamped with the moment it
+    describes — the supplied ``as_of``, or the computation time when
+    ``as_of`` is None — never NULL, so "the metrics as of time T" stays
+    reconstructable from the stored table. A row for the same
+    (creator, as_of) is updated in place instead of duplicated.
+    Creator first/last-seen are bounded by ``as_of`` when one is given
+    (previously derived from ALL tokens regardless of as_of — F-46).
+    """
     m = metrics_as_of(session, creator_wallet, as_of=as_of)
-    row = DeployerMetric(
-        creator_wallet=creator_wallet, as_of=naive(as_of),
-        launches_24h=m.launches_24h, launches_7d=m.launches_7d,
-        historical_graduation_rate=m.graduation_rate,
-        historical_survival_rate=m.survival_rate,
-        deployer_reputation_score=m.deployer_reputation_score,
-        deployer_risk_score=m.deployer_risk_score,
-        developer_dump_probability=m.developer_dump_probability,
-        historical_insider_concentration=m.historical_insider_concentration,
-        sample_size=m.sample_size)
-    session.add(row)
+    stamp = naive(as_of) or naive(datetime.now(timezone.utc))
+    row = (session.query(DeployerMetric)
+           .filter(DeployerMetric.creator_wallet == creator_wallet,
+                   DeployerMetric.as_of == stamp).first())
+    if row is None:
+        row = DeployerMetric(creator_wallet=creator_wallet, as_of=stamp)
+        session.add(row)
+    row.launches_24h = m.launches_24h
+    row.launches_7d = m.launches_7d
+    row.historical_graduation_rate = m.graduation_rate
+    row.historical_survival_rate = m.survival_rate
+    row.deployer_reputation_score = m.deployer_reputation_score
+    row.deployer_risk_score = m.deployer_risk_score
+    row.developer_dump_probability = m.developer_dump_probability
+    row.historical_insider_concentration = m.historical_insider_concentration
+    row.sample_size = m.sample_size
     creator = session.query(Creator).filter(Creator.wallet == creator_wallet).first()
     if creator is None:
         creator = Creator(wallet=creator_wallet)
@@ -248,7 +306,7 @@ def compute_and_store(session, creator_wallet, as_of=None):
     creator.classification = m.classification
     times = [naive(t.block_time) or naive(t.detected_at)
              for t in session.query(Token).filter(Token.creator_wallet == creator_wallet).all()]
-    times = [t for t in times if t]
+    times = [t for t in times if t and (naive(as_of) is None or t <= naive(as_of))]
     if times:
         creator.first_seen_at, creator.last_seen_at = min(times), max(times)
     session.commit()

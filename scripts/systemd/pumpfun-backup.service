@@ -1,0 +1,7 @@
+[Unit]
+Description=Pump.fun terminal database backup + verification (PAPER ONLY)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/hatch/workspace/projects/pumpfun-intelligence
+ExecStart=/home/hatch/workspace/projects/pumpfun-intelligence/scripts/backup_and_verify.sh

@@ -14,6 +14,20 @@ STATE RECONSTRUCTION (the mapping, documented as required)
 ----------------------------------------------------------
 Sources, in order of authority:
 
+0. **Live chain state (data-pipeline programme, 2026-11-26).** The
+   Solana websocket ``accountSubscribe`` stream
+   (``ingestion/curve_stream.py``) delivers the bonding-curve
+   account itself on every trade; :meth:`apply_chain_state` installs
+   those exact reserves. For a mint with a fresh stream update this
+   is the state — no reconstruction is involved. DexScreener ratio
+   rescaling (source 3) stands down while the stream is fresh
+   (``STREAM_FRESH_SECONDS``) and resumes automatically if the
+   stream goes stale, so the poller remains the fallback. Semantic
+   note: chain state is the TRUE curve — our own paper fills
+   (source 2) no longer persist into a stream-covered mint's mark,
+   because a simulated fill never moved the real curve; the
+   executor's accounting is independent of the mark and unaffected.
+
 1. **Create event -> launch state.** A mint's curve starts at the verified
    pump.fun launch constants (30 virtual SOL / 1,073,000,000 virtual
    tokens / 793,100,000 real tokens). If the create payload itself carries
@@ -74,6 +88,7 @@ from typing import Optional
 
 from execution import bonding_curve_simulator as curve
 from execution import pumpswap_simulator as pumpswap
+from ingestion.data_classification import MARKET_STATE_CLASS
 from intelligence.common import naive
 
 log = logging.getLogger("runner.market_state")
@@ -90,6 +105,13 @@ def _as_float(value) -> Optional[float]:
     return result if result > 0 else None
 
 
+#: While a mint's last chain-stream update is younger than this, the
+#: streamed state is authoritative and DexScreener ratio rescaling
+#: stands down. Matches the 120 s staleness threshold used for exits
+#: (EXIT_STALE_THRESHOLD_SECONDS in runner/paper_trader.py).
+STREAM_FRESH_SECONDS = 120.0
+
+
 class ReconstructedStateProvider:
     """State-provider protocol (see execution/fill_engine) over stored data."""
 
@@ -98,6 +120,8 @@ class ReconstructedStateProvider:
         self._last_usd_price: dict[str, float] = {}
         self._last_observation_at: dict[str, datetime] = {}
         self._seed_source: dict[str, str] = {}
+        self._state_source: dict[str, str] = {}
+        self._last_stream_at: dict[str, datetime] = {}
 
     # ------------------------------------------------------------------
     # Seeding
@@ -126,6 +150,7 @@ class ReconstructedStateProvider:
             state = curve.launch_state()
             self._seed_source[mint] = "create_launch_constants"
         self._states[mint] = state
+        self._state_source.setdefault(mint, "reconstructed")
         return state
 
     def seed_graduated(self, mint: str):
@@ -138,7 +163,10 @@ class ReconstructedStateProvider:
         if state is None or isinstance(state, pumpswap.PoolState):
             return state
         spot = state.spot_price
-        sol_reserve = max(state.net_sol_bought, 0.0)
+        # On-chain, the 0.015 SOL migration fee is deducted from the curve
+        # before the SOL moves to the pool (Phase 7 / F-37): seed the pool
+        # with what actually arrives, not what the curve raised.
+        sol_reserve = max(state.net_sol_bought - curve.MIGRATION_FEE_SOL, 0.0)
         if spot <= 0 or sol_reserve <= 0:
             # Graduated with no SOL raised on our tracked curve: no honest
             # pool can be derived.
@@ -155,6 +183,48 @@ class ReconstructedStateProvider:
         return pool
 
     # ------------------------------------------------------------------
+    # Live chain state (curve stream — see module docs, source 0)
+    # ------------------------------------------------------------------
+
+    def apply_chain_state(self, mint: str, state,
+                          observed_at: Optional[datetime] = None) -> bool:
+        """Install an exact bonding-curve state delivered by the
+        account stream. Returns False (no change) when the tracked
+        state is a PumpSwap pool — a graduated mint's curve account
+        no longer prices it — or when ``state`` is not a CurveState.
+        """
+        if not isinstance(state, curve.CurveState):
+            return False
+        existing = self._states.get(mint)
+        if isinstance(existing, pumpswap.PoolState):
+            return False
+        self._states[mint] = state.copy()
+        self._state_source[mint] = "chain_stream"
+        when = naive(observed_at) if observed_at is not None else None
+        if when is not None:
+            self._last_stream_at[mint] = when
+            self._last_observation_at[mint] = when
+        return True
+
+    def state_source(self, mint: str) -> Optional[str]:
+        return self._state_source.get(mint)
+
+    def last_stream_at(self, mint: str) -> Optional[datetime]:
+        return self._last_stream_at.get(mint)
+
+    def stream_fresh(self, mint: str,
+                     at: Optional[datetime] = None) -> bool:
+        """True while the mint's last stream update is within
+        STREAM_FRESH_SECONDS of ``at`` (default: the last stream
+        update's own frame — callers pass the observation time)."""
+        last = self._last_stream_at.get(mint)
+        if last is None:
+            return False
+        if at is None:
+            return True
+        return (naive(at) - last).total_seconds() <= STREAM_FRESH_SECONDS
+
+    # ------------------------------------------------------------------
     # Observation-driven implied state (ratio mapping — see module docs)
     # ------------------------------------------------------------------
 
@@ -164,8 +234,21 @@ class ReconstructedStateProvider:
 
         Returns True when the state was rescaled. The first observation
         only anchors the USD baseline (returns False).
+
+        While the mint's chain-stream state is fresh (see
+        :meth:`stream_fresh`), the streamed reserves are authoritative:
+        the USD baseline is still recorded (so a later fallback resumes
+        from the latest anchor) but NO rescale is applied — rescaling
+        exact chain state by a poll-ratio would double-count the very
+        trades the stream already delivered, and the observation does
+        not refresh ``_last_observation_at`` (the stream owns freshness
+        for the mint; if the stream dies, its timestamp ages out and
+        this method resumes its pre-stream behaviour unchanged).
         """
         if mark_price_usd is None or mark_price_usd <= 0:
+            return False
+        if self.stream_fresh(mint, observed_at):
+            self._last_usd_price[mint] = float(mark_price_usd)
             return False
         if observed_at is not None:
             self._last_observation_at[mint] = naive(observed_at)
@@ -234,6 +317,31 @@ class ReconstructedStateProvider:
     def last_observation_at(self, mint: str) -> Optional[datetime]:
         return self._last_observation_at.get(mint)
 
+    def observation_age_seconds(
+        self, mint: str, now: Optional[datetime] = None,
+    ) -> Optional[float]:
+        """Seconds since this mint's state last absorbed a real
+        observation. None when it never has — the state is then pure
+        launch-constant reconstruction and must not be read as a
+        current market value."""
+        last = self._last_observation_at.get(mint)
+        if last is None:
+            return None
+        from datetime import datetime as _dt, timezone as _tz
+        current = naive(now) if now is not None else naive(
+            _dt.now(_tz.utc))
+        return max(0.0, (current - last).total_seconds())
+
+    def is_stale(
+        self, mint: str, max_age_seconds: float,
+        now: Optional[datetime] = None,
+    ) -> bool:
+        """True when the state has no observation at all, or its last
+        observation is older than ``max_age_seconds``. Stale
+        reconstructed state is never a current price (Phase 3 rule)."""
+        age = self.observation_age_seconds(mint, now)
+        return age is None or age > max_age_seconds
+
     def last_usd_price(self, mint: str) -> Optional[float]:
         return self._last_usd_price.get(mint)
 
@@ -250,6 +358,15 @@ class ReconstructedStateProvider:
         state = self._states.get(mint)
         if state is None:
             return None
+        # Phase 3: exported snapshots are RECONSTRUCTED model state —
+        # labelled as such, with the last real observation time so
+        # consumers can judge staleness instead of trusting the export
+        # timestamp as freshness.
+        common = {
+            "seed_source": self._seed_source.get(mint),
+            "data_class": MARKET_STATE_CLASS,
+            "last_observation_at": self._last_observation_at.get(mint),
+        }
         if isinstance(state, curve.CurveState):
             return {
                 "mint": mint, "venue": "curve",
@@ -258,7 +375,7 @@ class ReconstructedStateProvider:
                 "real_tokens_remaining": state.real_tokens_remaining,
                 "sol_reserve": None, "token_reserve": None,
                 "spot_price_sol": state.spot_price,
-                "seed_source": self._seed_source.get(mint),
+                **common,
             }
         return {
             "mint": mint, "venue": "pumpswap",
@@ -267,5 +384,5 @@ class ReconstructedStateProvider:
             "sol_reserve": state.sol_reserve,
             "token_reserve": state.token_reserve,
             "spot_price_sol": state.spot_price,
-            "seed_source": self._seed_source.get(mint),
+            **common,
         }

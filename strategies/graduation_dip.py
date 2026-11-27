@@ -27,6 +27,13 @@ class GraduationDip(BaseStrategy):
     strategy_id = "graduation_dip"
 
     def evaluate(self, ctx, session=None):
+        # Phase 4: without its required data (liquidity lock/burn has
+        # never been observed; the per-trade series do not exist) this
+        # strategy must say so instead of churning per-token REJECTs
+        # against an empty world.
+        missing = self._unavailable_missing(ctx)
+        if missing is not None:
+            return self._data_unavailable(ctx, session, missing)
         f = ctx.view()
 
         def done(decision, reason, confidence=0.0):

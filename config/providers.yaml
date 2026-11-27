@@ -1,24 +1,74 @@
 # Data providers. Do not invent endpoints; only the well-known URLs below are configured.
 # Credentials, when a provider needs one, live ONLY in local environment variables (.env).
+#
+# The `capabilities` blocks are the Phase 3 audit record (see
+# DATA_PROVIDER_AUDIT.md for evidence and sources). They are
+# documentation for operators and reviewers; provider code reads only
+# the endpoint keys.
 providers:
   pumpportal:
     enabled: true
     websocket_url: "wss://pumpportal.fun/api/data"
     free_tier: "Free websocket for token creates/migrations; trades are metered. One websocket connection only."
+    capabilities:
+      transport: "websocket (wss), one connection only — a second connection risks a ban"
+      free_subscriptions: "subscribeNewToken, subscribeMigration"
+      paid_subscriptions: "subscribeTokenTrade, subscribeAccountTrade — API key required, metered 0.01 SOL per 10,000 trades streamed (NOT used: paper-only, $0 spend)"
+      create_payload_fields: "signature, mint, traderPublicKey, txType, name, symbol, uri, initialBuy, solAmount, bondingCurveKey, vTokensInBondingCurve, vSolInBondingCurve, marketCapSol, pool"
+      slot_in_payload: false
+      chain_timestamp_in_payload: false
+      historical_data: "none (real-time stream only)"
+      raw_transaction_available: false
+      trade_events: "not on the free tier"
+      reconnection: "client-side: exponential backoff with jitter (cap 60s), Solana fallback engages, PumpPortal re-probed every 120s while fallback runs"
+      data_class: "OBSERVED (provider-reported, not chain-verified)"
   solana_public_rpc:
     enabled: true
     http_url: "https://api.mainnet-beta.solana.com"
     websocket_url: "wss://api.mainnet-beta.solana.com"
     free_tier: "Public RPC, free but rate-limited; primary no-key fallback."
+    capabilities:
+      transport: "HTTP JSON-RPC + websocket (logsSubscribe fallback)"
+      rate_limits: "~100 requests/10s per IP total, ~40/10s per method (documented); this VM's egress IP is shared, so effective budgets are lower and bursty (F-51)"
+      methods_used: "getHealth (probe), getTransaction, getSignaturesForAddress, getAccountInfo, getTokenLargestAccounts, getMultipleAccounts, logsSubscribe (websocket)"
+      slot_information: "yes — notifications and getTransaction carry slot; getTransaction carries blockTime (chain timestamp)"
+      raw_transaction_available: true
+      trade_events: "logsSubscribe delivers log notifications for EVERY pump.fun program invocation (including buys/sells) but names no mint/trader; attribution needs one getTransaction per trade — not sustainable at firehose volume on this endpoint"
+      curve_state_stream: "accountSubscribe on bonding-curve accounts (ingestion/curve_stream.py, data-pipeline programme 2026-11-26): the account IS the curve state and is pushed on every trade — exact reserves, processed commitment, per-mint slot ordering; primary real-time state source for open positions + fresh launches (cap 150 subscriptions), DexScreener poll remains the fallback"
+      historical_data: "getSignaturesForAddress + getTransaction backfill, rate-limited"
+      reconnection: "client-side: run_with_reconnect with backoff + jitter (cap 60s); 60s HTTP getHealth probe loop"
+      data_class: "CONFIRMED when a transaction is fetched and decoded; OBSERVED for log-only stubs"
   shyft:
     enabled: true
     http_url_env: "SHYFT_RPC_URL"
     free_tier: "Free+ plan: unlimited credits, 10 RPC req/sec, HTTP only (no websocket). API key lives only in .env (SHYFT_RPC_URL), never in this file."
     note: "Primary HTTP JSON-RPC for enrichment/backfill (authorities, holders, create-tx, bundle measurement); public endpoint remains the fallback and the websocket source."
+    capabilities:
+      transport: "HTTP JSON-RPC only on the free tier (no websocket, no gRPC/RabbitStream — those are paid tiers)"
+      rate_limits: "10 RPC req/sec, 1 API req/sec, unlimited credits (free tier)"
+      methods_used: "getSignaturesForAddress, getTransaction, getAccountInfo, getTokenLargestAccounts (full standard RPC set available)"
+      slot_information: "yes — getSignaturesForAddress/getTransaction carry slot and blockTime"
+      raw_transaction_available: true
+      trade_events: "no stream on free tier; per-mint history only via signature polling"
+      historical_data: "yes, via RPC backfill (Shyft's extended history endpoints retain only ~3-4 days)"
+      reconnection: "HTTP per-call; collector suspends Shyft on failure (60s doubling to 15 min) and falls back to the public endpoint per call"
+      data_class: "CONFIRMED (chain data read directly)"
   dexscreener:
     enabled: true
     base_url: "https://api.dexscreener.com"
     free_tier: "Free REST API, rate-limited (~300 req/min for pairs); enrichment/cross-check only."
+    capabilities:
+      transport: "HTTP REST polling only (no websocket, no stream)"
+      rate_limits: "300 requests/min for the token/pairs endpoints (documented); both pollers share one process-wide pacing gate (F-39)"
+      data: "USD/native price, market cap, liquidity, volume and priceChange per window, pairCreatedAt, and txns buy/sell COUNTS per window (m5/h1/h6/h24)"
+      unique_buyers: "NOT available — txn counts are counts, never unique wallets"
+      slot_information: false
+      chain_timestamp: "pairCreatedAt only (pair creation, unix ms)"
+      raw_transaction_available: false
+      trade_events: "no stream; windowed buy/sell counts via polling only"
+      sampling_limitation: "poll-based snapshots of the highest-liquidity pair; pre-migration curve tokens may have thin or no pair coverage; USD prices only — no curve state (F-54)"
+      reconnection: "per-cycle retry; failures recorded as provider outages"
+      data_class: "OBSERVED"
   helius:
     enabled: false
     note: "requires key, unavailable"

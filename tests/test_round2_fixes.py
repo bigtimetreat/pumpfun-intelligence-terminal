@@ -478,7 +478,12 @@ def test_shyft_primary_used_when_healthy(factory):
     collector = _shyft_collector(factory)
     assert collector._rpc_endpoints() == [SHYFT_URL, PUBLIC_URL]
     # Shyft pacing: ~6-7 req/s, under the free tier's 10 req/s cap.
-    assert collector.limiter.min_interval <= 0.15 + 1e-9
+    # Phase 2 (F-05/F-23): pacing/lockouts are per-endpoint now — the
+    # Shyft profile lives on limiter_shyft; the shared `limiter` alias is
+    # the public limiter and keeps the public-safe profile.
+    assert collector.limiter_shyft.min_interval <= 0.15 + 1e-9
+    assert collector.limiter is collector.limiter_public
+    assert collector.limiter.min_interval == 2.0
     client = _ShyftFakeClient("ok")
     result = asyncio.run(collector._rpc(client, "getHealth", []))
     assert result == "via-shyft"

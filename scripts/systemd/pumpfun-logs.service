@@ -1,0 +1,6 @@
+[Unit]
+Description=Pump.fun terminal log rotation (PAPER ONLY)
+
+[Service]
+Type=oneshot
+ExecStart=/home/hatch/workspace/projects/pumpfun-intelligence/scripts/rotate_logs.sh

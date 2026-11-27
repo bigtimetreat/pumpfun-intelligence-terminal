@@ -116,10 +116,18 @@ def test_benchmark_fixed_tp_and_sl():
 
 
 def test_creator_baseline_two_x_then_trailing():
+    # Phase 7 (F-08): evaluate() no longer sets sold_half_at_2x — the
+    # flag is set by the confirm step after the partial exit fills.
+    from types import SimpleNamespace
+
+    from risk.exit_manager import confirm_partial_exit
     mgr = ExitManager(variant="creator_baseline")
     pos = _pos(entry=100.0)
     d = mgr.evaluate(pos, 200.0, T0)
     assert d.action == "SELL_PARTIAL" and d.fraction == pytest.approx(0.5)
+    assert pos.sold_half_at_2x is False  # not set by evaluate()
+    assert confirm_partial_exit(pos, d, SimpleNamespace(status="FILLED"))
+    assert pos.sold_half_at_2x is True
     mgr.evaluate(pos, 300.0, T0)  # peak updates to 300
     d2 = mgr.evaluate(pos, 170.0, T0)  # -43% from peak
     assert d2.action == "SELL_ALL" and d2.rule == "trailing_stop_after_2x"

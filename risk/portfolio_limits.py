@@ -51,13 +51,27 @@ class PortfolioLimits:
         self.controls = controls or EmergencyControls()
         self.stale_threshold_seconds = stale_threshold_seconds
 
-    def daily_realised_pnl(self, session, strategy: str, day: datetime) -> float:
-        """Realised paper P&L from closed paper_trades for ``strategy`` on ``day``."""
+    def daily_realised_pnl(self, session, strategy: str, day: datetime,
+                           variant: str | None = None) -> float:
+        """Realised paper P&L from closed paper_trades for ``strategy``
+        on ``day``. Phase 7 (F-63): when ``variant`` is given, only that
+        variant portfolio's trades count — variant portfolios have
+        independent bankrolls and caps, so one variant's losses must
+        not halt another's entries. variant="legacy" counts the
+        unattributed (NULL-variant) pre-Phase-7 trades, which belong to
+        the legacy portfolio."""
         total = 0.0
         rows = (session.query(PaperTrade)
                 .filter(PaperTrade.strategy == strategy, PaperTrade.status == "CLOSED")
                 .all())
         for r in rows:
+            if variant is not None:
+                row_variant = getattr(r, "variant", None)
+                if variant == "legacy":
+                    if row_variant is not None:
+                        continue
+                elif row_variant != variant:
+                    continue
             closed = naive(r.closed_at)
             if closed is not None and closed.date() == naive(day).date():
                 total += r.net_pnl_sol or 0.0
@@ -66,8 +80,12 @@ class PortfolioLimits:
     def check_entry(self, session, strategy: str, mint: str, size_sol: float,
                     open_positions, now: datetime,
                     market_data_age_seconds: float | None = None,
-                    account_pnl_sol: float | None = None) -> LimitCheck:
-        """``open_positions``: PositionState-like objects for this strategy."""
+                    account_pnl_sol: float | None = None,
+                    variant: str | None = None) -> LimitCheck:
+        """``open_positions``: PositionState-like objects for this
+        strategy — Phase 7 (F-63): for a variant decision these must be
+        the variant portfolio's positions only, so the concurrent-
+        position and exposure caps bind per portfolio."""
         reasons = []
         allowed_halt, halt_reason = self.controls.entries_allowed(strategy)
         if not allowed_halt:
@@ -81,7 +99,8 @@ class PortfolioLimits:
         if exposure > self.limits["max_total_exposure_sol"]:
             reasons.append("max_total_exposure_sol would be exceeded")
         if session is not None:
-            daily = self.daily_realised_pnl(session, strategy, now)
+            daily = self.daily_realised_pnl(session, strategy, now,
+                                            variant=variant)
             if daily <= -self.limits["max_daily_simulated_loss_sol"]:
                 reasons.append(f"max_daily_simulated_loss_sol reached (daily PnL {daily:.4f})")
         if market_data_age_seconds is not None and market_data_age_seconds > self.stale_threshold_seconds:

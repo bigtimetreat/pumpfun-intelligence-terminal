@@ -16,7 +16,7 @@ from backend.database.schema import (
 from intelligence.common import naive, parse_payload
 from intelligence.deployer_analyzer import metrics_as_of
 
-MODEL_VERSION = "phase3-features-v1"
+MODEL_VERSION = "phase6-features-v1"
 
 
 def _latest(session, model, mint, time_attr, as_of_n):
@@ -45,7 +45,16 @@ def build_features(session, mint, as_of=None, commit=True):
         features["developer_dump_probability"] = m.developer_dump_probability
         features["creator_sample_size"] = m.sample_size
         features["creator_classification"] = m.classification
+        # Phase 6: the analyzer already computed these as-of, but they
+        # were never surfaced (Phase 5 factor census: survival rate and
+        # launch frequency existed in deployer_metrics yet were absent
+        # from decision features). Additive keys only — no consumer's
+        # existing reads change.
+        features["historical_survival_rate"] = m.survival_rate
+        features["deployer_launches_24h"] = m.launches_24h
+        features["deployer_launches_7d"] = m.launches_7d
         available["deployer_reputation_score"] = str(as_of_n) if as_of_n else "stored-latest"
+        available["historical_survival_rate"] = str(as_of_n) if as_of_n else "stored-latest"
 
     auth = _latest(session, AuthoritySnapshot, mint, "snapshot_at", as_of_n)
     features["mint_authority"] = auth.mint_authority if auth else None
@@ -62,6 +71,12 @@ def build_features(session, mint, as_of=None, commit=True):
 
     bundle = _latest(session, BundleObservation, mint, "observed_at", as_of_n)
     features["bundle_wallet_count"] = bundle.bundle_wallet_count if bundle else None
+    # Phase 4 integration fix (F-11): graduation_dip reads
+    # "largest_bundle_group_size". The bundle detector observes exactly
+    # ONE grouping per mint (all stored events in the creation + adjacent
+    # slot window — see intelligence/bundle_detector.py), so the group's
+    # non-creator wallet count IS the size of the largest observed group.
+    features["largest_bundle_group_size"] = bundle.bundle_wallet_count if bundle else None
     features["bundle_concentration"] = bundle.estimated_bundle_concentration if bundle else None
     features["insider_concentration"] = bundle.estimated_bundle_concentration if bundle else None
     features["fresh_wallet_percentage"] = bundle.fresh_wallet_percentage if bundle else None

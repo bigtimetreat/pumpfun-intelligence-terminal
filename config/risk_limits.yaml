@@ -11,3 +11,29 @@ risk_limits:
   take_profit_2x_sell_pct: 50         # at 2x, sell 50% (experimental baseline)
   trailing_stop_after_2x_pct: 40      # experimental baseline
   time_exit_hours: 3                  # experimental baseline
+  # Dynamic exit variant (backtesting/DYNAMIC_EXIT_DESIGN.md §2/§3).
+  # KILL SWITCH: set exit_variant to creator_baseline (or remove
+  # exit_variant + dynamic_exit) to fully disable the dynamic rules.
+  exit_variant: dynamic
+  dynamic_exit:
+    # FROZEN CONFIGURATION (DYNAMIC_EXIT_DESIGN.md §2 freeze rule,
+    # applied 2026-11-27 on stream-validation results): arm 10,
+    # giveback 20, LOWER ladder — selected as dynamic_arm10_gb20_lower,
+    # the highest-expectancy grid config with n_closed >= 30 on the
+    # stream validation segment. All other values are the design-fixed
+    # parameters, never tuned. See DYNAMIC_EXIT_RESULTS.md.
+    arm_pct: 10                       # trailing arms at this peak gain %
+    trail_giveback_points: 20         # trail line = peak gain - this (pts)
+    breakeven_lock_pct: 3.5           # trail line never below this gain %
+    tp_ladder:                        # [age ceiling minutes or null, gain %]
+      - [10, 40.0]
+      - [60, 25.0]
+      - [180, 15.0]
+      - [null, 10.0]
+    harvest_fraction: 0.5             # first TP touch sells this fraction
+    spike_min_gain_pct: 15            # spike-collapse: minimum peak gain %
+    spike_collapse_dd_pct: 12         # spike-collapse: drawdown from peak %
+    spike_window_seconds: 180         # spike-collapse: seconds since peak
+    stagnation_minutes: 45            # no new peak for this long ...
+    stagnation_max_gain_pct: 2        # ... while gain below this % -> exit
+    max_hold_hours: 6                 # outer bound

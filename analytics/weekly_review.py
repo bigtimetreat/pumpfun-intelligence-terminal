@@ -129,6 +129,10 @@ def generate_weekly_review(session, week_start: date, strategies: list[str],
              "",
              "## Strategy comparison (independent per-strategy rows, never blended)",
              "",
+             "Win rate is computed over CLOSED trades only (its n is the closed "
+             "count); open trades are reported in their own column and never "
+             "counted as losses.",
+             "",
              comparison_to_markdown(rows),
              "",
              "## Filter effectiveness (descriptive only — no causal claims)",

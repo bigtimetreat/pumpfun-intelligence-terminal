@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pump.fun AI Trading Intelligence Terminal — PAPER ONLY</title>
-<link rel="stylesheet" href="styles.css?v=r4-20261125">
+<link rel="stylesheet" href="styles.css?v=r6-20261127">
 <!-- Worker API base URL. Set to the deployed Worker origin. There is NO static fallback: if the API is unreachable the page says so explicitly. No secrets here. -->
 <script>window.PF_API_BASE = "https://pf-term-api.bigtimetreat.workers.dev";</script>
 </head>
@@ -25,9 +25,10 @@
       <button id="refresh-btn" type="button">Refresh</button>
     </header>
     <div id="offline-banner" class="hidden">⚠ LOCAL ENGINE OFFLINE — heartbeat is stale or missing. Showing the last received snapshot; data may be out of date.</div>
+    <div id="stale-banner" class="hidden">⚠ STALE — this snapshot is older than 10 minutes. Panels are marked STALE; values are not current.</div>
     <section id="view"></section>
   </main>
 </div>
-<script src="app.js?v=r4-20261125"></script>
+<script src="app.js?v=r6-20261127"></script>
 </body>
 </html>

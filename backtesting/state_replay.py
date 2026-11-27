@@ -117,7 +117,12 @@ def load_state_events(session, min_snapshots: int = MIN_SNAPSHOTS_PER_MINT):
 def chronological_splits(events):
     """60/20/20 contiguous splits named for the dashboard's split keys."""
     start = naive(events[0].timestamp)
-    end = naive(events[-1].timestamp)
+    # Split.contains is end-exclusive, so the end bound must sit AFTER
+    # the last event: using the last event's own timestamp as the bound
+    # silently dropped every event at that timestamp from all splits
+    # (they partitioned into "outside"). Phase 8 audit fix.
+    from datetime import timedelta
+    end = naive(events[-1].timestamp) + timedelta(microseconds=1)
     total = end - start
     t_end = start + total * 0.6
     v_end = t_end + total * 0.2

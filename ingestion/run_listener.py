@@ -45,7 +45,12 @@ async def heartbeat_loop(
             f"duplicates={pumpfun_listener.stats['duplicates']} "
             f"migrations={pumpfun_listener.stats['migrations']} "
             f"pumpportal_connected={pumpfun_listener.stats['pumpportal_connected']} "
-            f"fallback_active={pumpfun_listener.stats['fallback_active']}"
+            f"fallback_active={pumpfun_listener.stats['fallback_active']} "
+            f"queue_depth={pumpfun_listener.stats.get('queue_depth', 0)} "
+            f"queue_max_depth={pumpfun_listener.stats.get('queue_max_depth', 0)} "
+            f"queue_full_waits={pumpfun_listener.stats.get('queue_full_waits', 0)} "
+            f"payload_errors={pumpfun_listener.stats.get('payload_errors', 0)} "
+            f"trade_logs_seen={pumpfun_listener.stats.get('trade_logs_seen', 0)}"
         )
         manager.heartbeat("ingestion", "Running", detail)
         try:

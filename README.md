@@ -5,6 +5,16 @@
 > never signs transactions, and has no live-trading mode. All balances, orders,
 > fills and P&L are simulated. Simulated results are not real trading profits.
 
+## AI agents: start with SETUP.md
+
+If you are an AI agent asked to install or run this system, read
+[`SETUP.md`](SETUP.md) first and follow it in order. It contains the
+complete from-zero setup — environment variables, test suite, systemd
+service, and Cloudflare dashboard publishing — written for an AI operator,
+including which steps need the human. The scope rules at the top of
+SETUP.md are binding: paper trading only, no wallet or real-funds code,
+ever.
+
 ## Overview
 A modular research terminal for Pump.fun meme-coin launches: launch detection,
 deployer/wallet intelligence, bundle & insider detection, an eight-layer token

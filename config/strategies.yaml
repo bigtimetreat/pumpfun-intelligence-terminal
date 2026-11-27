@@ -1,12 +1,20 @@
 # Five independent strategies (spec Part 10). ALL thresholds below are
 # EXPERIMENTAL initial settings from the spec — hypotheses to test, not established facts.
-# Every strategy is labelled experimental. None are implemented in Phase 1 (status: not_started).
+# Every strategy is labelled experimental.
+# Phase 4 note: the `status` fields below are a static snapshot only.
+# Live status is COMPUTED by strategies/status.py from data-availability
+# probes (strategies/availability.py) + decision records, and served at
+# /api/strategies/status. Snapshot as of the Phase 4 audit (2026-11-26):
+# launch_sniper and hybrid_adaptive evaluate; graduation_dip,
+# momentum_confirmation and wallet_following report
+# DATA_SOURCE_UNAVAILABLE (their required data has never been observed
+# in stored data — see STRATEGY_AUDIT.md).
 initial_bankroll_sol: 10.0   # fictional paper capital, identical per strategy for fair comparison
 strategies:
   - id: launch_sniper
     name: "Ultra-Early Launch Sniper (Strategy A)"
     experimental: true
-    status: not_started
+    status: evaluating
     thresholds:
       entry_timing_variants_ms: [200, 400, 600, 900, 1200, 2000, 3000]
       require_acceptable_creator_history: true
@@ -14,7 +22,7 @@ strategies:
   - id: graduation_dip
     name: "Graduation Dip Trader (Strategy B)"
     experimental: true
-    status: not_started
+    status: data_source_unavailable
     thresholds:
       min_pool_age_minutes: 10
       min_locked_or_burned_liquidity_pct: 99
@@ -28,7 +36,7 @@ strategies:
   - id: momentum_confirmation
     name: "Momentum Confirmation (Strategy C)"
     experimental: true
-    status: not_started
+    status: data_source_unavailable
     thresholds:
       require_increasing_unique_buyers: true
       require_improving_buy_sell_imbalance: true
@@ -36,14 +44,14 @@ strategies:
   - id: hybrid_adaptive
     name: "Hybrid Adaptive Sniper (Strategy D)"
     experimental: true
-    status: not_started
+    status: evaluating
     thresholds:
       modes: ["enter_immediately", "wait_slots", "wait_confirmation", "reject"]
       point_in_time_only: true
   - id: wallet_following
     name: "Wallet Following (Strategy E)"
     experimental: true
-    status: not_started
+    status: data_source_unavailable
     thresholds:
       simulated_only: true
       rank_by_risk_adjusted_performance: true

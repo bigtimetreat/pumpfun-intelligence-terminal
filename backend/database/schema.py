@@ -63,6 +63,12 @@ class TokenEvent(Base):
     slot = Column(Integer, index=True)
     event_time = Column(DateTime(timezone=True))
     observed_at = Column(DateTime(timezone=True), index=True)
+    # Phase 3 provenance: local processing time, kept SEPARATE from
+    # observed_at (provider observation time) — the two were conflated
+    # before (F-41). data_class: CONFIRMED / OBSERVED / RECONSTRUCTED /
+    # INFERRED / UNKNOWN (ingestion/data_classification.py).
+    processed_at = Column(DateTime(timezone=True))
+    data_class = Column(String)
     source = Column(String)
     raw_payload = Column(Text)  # raw observation, stored before interpretation
     _ts_ = _ts()
@@ -118,6 +124,13 @@ class WalletRelationship(Base):
     confidence = Column(Float)
     supporting_observations = Column(Integer, default=1)
     observed_at = Column(DateTime(timezone=True), index=True)
+    # Phase 6: every relationship carries an explicit evidence class —
+    # CONFIRMED LINK / STRONG INFERENCE / WEAK INFERENCE / UNKNOWN —
+    # plus the full observation window (first/last seen). observed_at is
+    # kept in sync with last_observed_at for backwards compatibility.
+    classification = Column(String)
+    first_observed_at = Column(DateTime(timezone=True))
+    last_observed_at = Column(DateTime(timezone=True))
     _ts_ = _ts()
 
 
@@ -200,6 +213,14 @@ class MarketObservation(Base):
     estimated_exit_price = Column(Float)  # accounts for size/impact; distinct from mark price
     market_cap = Column(Float)
     volume = Column(Float)
+    # Phase 3: DexScreener buy/sell TRANSACTION COUNTS per window
+    # (activity counts from the pair payload — never unique buyers,
+    # which no free provider reports) + data classification.
+    txns_h1_buys = Column(Integer)
+    txns_h1_sells = Column(Integer)
+    txns_h24_buys = Column(Integer)
+    txns_h24_sells = Column(Integer)
+    data_class = Column(String)
     observed_at = Column(DateTime(timezone=True), index=True)
     source = Column(String)
     _ts_ = _ts()
@@ -226,7 +247,43 @@ class MarketStateSnapshot(Base):
     token_reserve = Column(Float)
     spot_price_sol = Column(Float)
     seed_source = Column(String)
+    # Phase 3: snapshots are RECONSTRUCTED model state, never
+    # measurements; last_observation_at is when the state last absorbed
+    # a real observation — the basis for staleness, so a stale state is
+    # never silently presented as current.
+    data_class = Column(String)
+    last_observation_at = Column(DateTime(timezone=True))
     exported_at = Column(DateTime(timezone=True), index=True)
+    _ts_ = _ts()
+
+
+class CurveStateUpdate(Base):
+    """One real-time bonding-curve state update from the Solana
+    websocket ``accountSubscribe`` stream (ingestion/curve_stream.py,
+    data-pipeline programme 2026-11-26).
+
+    RAW OBSERVATION table: the account data is chain state read
+    directly (data_class CONFIRMED), stamped with the slot it was
+    observed at and our local receipt time. Before this stream, curve
+    state existed only as an in-memory reconstruction rescaled by
+    ~74 s DexScreener polls; these rows are the durable record that
+    the real-time path delivered, and the basis for before/after
+    latency measurement. Values are in whole units (SOL / tokens),
+    matching execution.bonding_curve_simulator.CurveState.
+    """
+    __tablename__ = "curve_state_updates"
+    id = Column(Integer, primary_key=True)
+    mint = Column(String, nullable=False, index=True)
+    account = Column(String, index=True)  # bonding-curve account address
+    slot = Column(Integer, index=True)
+    virtual_sol = Column(Float)
+    virtual_tokens = Column(Float)
+    real_tokens_remaining = Column(Float)
+    spot_price_sol = Column(Float)
+    complete = Column(Integer)  # 1 when the curve reports complete (graduated)
+    source = Column(String)
+    data_class = Column(String)
+    received_at = Column(DateTime(timezone=True), index=True)
     _ts_ = _ts()
 
 
@@ -275,6 +332,31 @@ class PaperPosition(Base):
     entry_price = Column(Float)
     opened_at = Column(DateTime(timezone=True), index=True)
     closed_at = Column(DateTime(timezone=True))
+    # Phase 7 (additive, nullable — see backend/database/migrations.py):
+    # variant = strategy variant that opened the position (F-63 variant-
+    # independent portfolios; NULL on pre-Phase-7 rows = unattributed,
+    # resolved to the documented legacy portfolio at restore time).
+    # peak_price / sold_half_at_2x / cost_basis_sol = exit-manager
+    # bookkeeping persisted so a restart does not reset it (F-35);
+    # NULL on pre-Phase-7 rows = documented approximation at restore.
+    # exit_stale / exit_stale_at / exit_stale_age_seconds = recorded,
+    # queryable staleness fact for exit evaluation (F-34); NULL/false
+    # until the exit sweep flags the position.
+    variant = Column(String, index=True)
+    peak_price = Column(Float)
+    sold_half_at_2x = Column(Integer)  # boolean-ish
+    cost_basis_sol = Column(Float)
+    # Dynamic exits (additive, nullable — see
+    # backend/database/migrations.py): peak_at = when the current
+    # peak_price was set (DYNAMIC_EXIT_DESIGN.md §1/§3; NULL on
+    # pre-dynamic rows = the documented restore fallback);
+    # dynamic_harvested = the dynamic variant's one-shot partial
+    # harvest has filled (F-08 confirm discipline).
+    peak_at = Column(DateTime(timezone=True))
+    dynamic_harvested = Column(Integer)  # boolean-ish
+    exit_stale = Column(Integer)  # boolean-ish
+    exit_stale_at = Column(DateTime(timezone=True))
+    exit_stale_age_seconds = Column(Float)
     _ts_ = _ts()
 
 
@@ -285,6 +367,9 @@ class PaperOrder(Base):
     client_order_id = Column(String, nullable=False)  # duplicate-order prevention
     strategy = Column(String, index=True)
     mint = Column(String, index=True)
+    # Phase 7 (additive, nullable): variant that originated the order
+    # (F-63); NULL on pre-Phase-7 rows.
+    variant = Column(String, index=True)
     side = Column(String)  # BUY / SELL (simulated only)
     status = Column(String, default="PENDING", index=True)
     requested_amount_sol = Column(Float)
@@ -312,6 +397,9 @@ class PaperTrade(Base):
     strategy = Column(String, index=True)
     mint = Column(String, index=True)
     status = Column(String, default="OPEN", index=True)  # trade status
+    # Phase 7 (additive, nullable): variant that opened the trade (F-63);
+    # NULL on pre-Phase-7 rows.
+    variant = Column(String, index=True)
     entry_price = Column(Float)
     exit_price = Column(Float)
     net_pnl_sol = Column(Float)

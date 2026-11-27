@@ -76,6 +76,31 @@ class BaseStrategy:
                         timestamp=ctx.decision_time, reason=reason, confidence=confidence,
                         variant=variant, metadata=metadata)
 
+    def _unavailable_missing(self, ctx) -> list | None:
+        """Phase 4: if the runner's data-availability probes say this
+        strategy's required inputs have never been observed, return the
+        list of missing input labels; otherwise None (evaluate normally).
+        Absent availability info (unit tests, seeded backtests) means
+        evaluate normally — the gate only fires on a positive probe
+        result injected by the runner."""
+        avail = (ctx.extra or {}).get("data_availability") or {}
+        entry = avail.get(self.strategy_id) or {}
+        if entry.get("status") == "DATA_SOURCE_UNAVAILABLE":
+            return list(entry.get("missing") or [])
+        return None
+
+    def _data_unavailable(self, ctx, session, missing: list) -> Decision:
+        """The honest no-data decision: WAIT (no action is taken on it),
+        with the DATA SOURCE UNAVAILABLE status in the reason — the form
+        that persists to strategy_decisions — and in the metadata."""
+        reason = ("DATA SOURCE UNAVAILABLE: " + "; ".join(missing)
+                  + " — strategy is not evaluating tokens until its "
+                    "required data exists")
+        d = self._decide(ctx, WAIT, reason, 0.0,
+                         data_status="DATA_SOURCE_UNAVAILABLE",
+                         missing_data=missing)
+        return self._finish(ctx, session, d)
+
     def persist(self, session, decision: Decision) -> None:
         """Write the strategy_decisions row (REJECT/WAIT included)."""
         if session is None:

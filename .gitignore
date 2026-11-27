@@ -2,8 +2,16 @@
 __pycache__/
 *.pyc
 .env
+.cloudflare-account-id
 data/pumpfun.db
 data/*.db
+data/backups/
 data/cache/
+*.db
+*.db-shm
+*.db-wal
 *.log
+logs/
+.wrangler/
 .pytest_cache/
+dashboard/frontend/snapshot.json

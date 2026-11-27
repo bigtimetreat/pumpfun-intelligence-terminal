@@ -1,0 +1,13 @@
+/home/hatch/workspace/projects/pumpfun-intelligence/logs/runner.log
+/home/hatch/workspace/projects/pumpfun-intelligence/logs/watchdog.log
+/home/hatch/workspace/projects/pumpfun-intelligence/logs/backup.log
+{
+    daily
+    maxsize 50M
+    rotate 7
+    compress
+    copytruncate
+    missingok
+    notifempty
+    su root nogroup
+}

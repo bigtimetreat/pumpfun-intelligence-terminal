@@ -1,0 +1,2268 @@
+{
+  "population": 1998,
+  "size_sol": 0.0472,
+  "network_sol_per_attempt_or_leg": 0.001505,
+  "split_sizes": {
+    "train": 999,
+    "validation": 499,
+    "test": 500
+  },
+  "period": {
+    "first_t0": "2026-11-24 21:17:50.494892",
+    "last_t0": "2026-11-26 19:59:32.912913"
+  },
+  "regime": "NOT AVAILABLE \u2014 no market-regime label exists in the recorded data",
+  "f13_check": {
+    "probability_import_lines_in_phase8_module": [],
+    "probability_import_lines_in_first_block_harness": [],
+    "note": "empty lists = placeholder is not imported into the decision path; also pinned by tests/test_phase8_experiments.py"
+  },
+  "feature_census": {
+    "creator_initial_allocation_nonnull": 0,
+    "mayhem_true": 0,
+    "dev_buy_measured": 1592,
+    "mint_without_creator_wallet": 1
+  },
+  "experiment1_five_configs": {
+    "FULL": {
+      "train": {
+        "phase7_costs": {
+          "n_opportunities_scope": 999,
+          "n_eligible": 921,
+          "n_decisions": 921,
+          "n_trades": 921,
+          "n_closed": 912,
+          "n_unmeasured": 9,
+          "unsellable_rate_unmeasured_share": 0.009771986970684038,
+          "win_rate_closed": 0.021929824561403508,
+          "avg_win_sol_closed": 0.053675962292456594,
+          "avg_loss_sol_closed": -0.008603851691376136,
+          "expectancy_sol": -0.007643280632853835,
+          "expectancy_pct": -16.193391171300497,
+          "net_pnl_sol": -7.039461462858382,
+          "profit_factor": 0.1323211880310455,
+          "max_drawdown_sol": 7.039461462858403,
+          "max_drawdown_pct_of_deployed": 16.193391171300547,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4208870377471337,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 179.330447,
+          "median_holding_s": 472.408725,
+          "mean_mfe_pct": 1.7168417204070465,
+          "mean_mae_pct": -11.143133099477105,
+          "mean_time_to_peak_s": 1532.323105411184,
+          "exit_reasons": {
+            "no_entry_state": 4,
+            "partial_2x_then_time_exit": 7,
+            "stop_loss": 110,
+            "time_exit_3h": 792,
+            "trailing_stop": 3,
+            "unmeasured_no_post_entry_state": 5
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 16.193391171300547,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.812810464993794,
+          "expectancy_sol": -0.00463164653947707,
+          "profit_factor": 0.2142732598058757,
+          "net_pnl_sol": -4.265746462858382,
+          "win_rate_closed": 0.03070175438596491,
+          "n_closed": 912
+        }
+      },
+      "validation": {
+        "phase7_costs": {
+          "n_opportunities_scope": 499,
+          "n_eligible": 417,
+          "n_decisions": 417,
+          "n_trades": 417,
+          "n_closed": 400,
+          "n_unmeasured": 17,
+          "unsellable_rate_unmeasured_share": 0.0407673860911271,
+          "win_rate_closed": 0.0125,
+          "avg_win_sol_closed": 0.013233638529765043,
+          "avg_loss_sol_closed": -0.006029668386173625,
+          "expectancy_sol": -0.007538455203572558,
+          "expectancy_pct": -15.971303397399486,
+          "net_pnl_sol": -3.1435358198897565,
+          "profit_factor": 0.020615044998025297,
+          "max_drawdown_sol": 3.1435358198897543,
+          "max_drawdown_pct_of_deployed": 15.971303397399476,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4206946312720194,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 126.941521,
+          "median_holding_s": 2174.532793,
+          "mean_mfe_pct": -0.4493054503415288,
+          "mean_mae_pct": -5.412273466931947,
+          "mean_time_to_peak_s": 177.15008875750001,
+          "exit_reasons": {
+            "stop_loss": 22,
+            "time_exit_3h": 377,
+            "trailing_stop": 1,
+            "unmeasured_no_post_entry_state": 17
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.971303397399476,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.716527557054814,
+          "expectancy_sol": -0.004586201006929871,
+          "profit_factor": 0.042566540331724585,
+          "net_pnl_sol": -1.9124458198897565,
+          "win_rate_closed": 0.015,
+          "n_closed": 400
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 397,
+          "n_decisions": 397,
+          "n_trades": 397,
+          "n_closed": 379,
+          "n_unmeasured": 18,
+          "unsellable_rate_unmeasured_share": 0.04534005037783375,
+          "win_rate_closed": 0.023746701846965697,
+          "avg_win_sol_closed": 0.0652937346440215,
+          "avg_loss_sol_closed": -0.00668496723000613,
+          "expectancy_sol": -0.006958398648126132,
+          "expectancy_pct": -14.742370017216382,
+          "net_pnl_sol": -2.7624842633060744,
+          "profit_factor": 0.17540930785463066,
+          "max_drawdown_sol": 2.7624842633060736,
+          "max_drawdown_pct_of_deployed": 14.742370017216377,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.421230823022288,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 123.524752,
+          "median_holding_s": 1072.61821,
+          "mean_mfe_pct": 5.153231450174691,
+          "mean_mae_pct": -6.90222597307534,
+          "mean_time_to_peak_s": 189.63453294722956,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 26,
+            "time_exit_3h": 347,
+            "trailing_stop": 5,
+            "unmeasured_no_post_entry_state": 15
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.742370017216377,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -8.46163100001107,
+          "expectancy_sol": -0.003993889832005226,
+          "profit_factor": 0.28259159045552196,
+          "net_pnl_sol": -1.5855742633060745,
+          "win_rate_closed": 0.029023746701846966,
+          "n_closed": 379
+        }
+      },
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1735,
+          "n_decisions": 1735,
+          "n_trades": 1735,
+          "n_closed": 1691,
+          "n_unmeasured": 44,
+          "unsellable_rate_unmeasured_share": 0.025360230547550433,
+          "win_rate_closed": 0.020106445890005913,
+          "avg_win_sol_closed": 0.05080385442041619,
+          "avg_loss_sol_closed": -0.007561733612763044,
+          "expectancy_sol": -0.007461372649022601,
+          "expectancy_pct": -15.807992900471612,
+          "net_pnl_sol": -12.945481546054213,
+          "profit_factor": 0.1177232407864347,
+          "max_drawdown_sol": 12.945481546054305,
+          "max_drawdown_pct_of_deployed": 15.807992900471726,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4209189925493837,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 143.071715,
+          "median_holding_s": 1321.04834,
+          "mean_mfe_pct": 1.9746376040749984,
+          "mean_mae_pct": -8.837013848191278,
+          "mean_time_to_peak_s": 910.8280281638083,
+          "exit_reasons": {
+            "no_entry_state": 7,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 158,
+            "time_exit_3h": 1516,
+            "trailing_stop": 9,
+            "unmeasured_no_post_entry_state": 37
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.807992900471726,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.480494487928262,
+          "expectancy_sol": -0.00447479339830214,
+          "profit_factor": 0.19435078999245764,
+          "net_pnl_sol": -7.763766546054213,
+          "win_rate_closed": 0.026611472501478415,
+          "n_closed": 1691
+        }
+      }
+    },
+    "NO_DEPLOYER": {
+      "train": {
+        "phase7_costs": {
+          "n_opportunities_scope": 999,
+          "n_eligible": 944,
+          "n_decisions": 944,
+          "n_trades": 944,
+          "n_closed": 935,
+          "n_unmeasured": 9,
+          "unsellable_rate_unmeasured_share": 0.009533898305084746,
+          "win_rate_closed": 0.022459893048128343,
+          "avg_win_sol_closed": 0.1379943146649612,
+          "avg_loss_sol_closed": -0.008770324853788045,
+          "expectancy_sol": -0.0058861666402522115,
+          "expectancy_pct": -12.470692034432652,
+          "net_pnl_sol": -5.556541308398088,
+          "profit_factor": 0.34276508040789516,
+          "max_drawdown_sol": 6.210905059990675,
+          "max_drawdown_pct_of_deployed": 13.9392978400394,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4209010583797161,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 179.269313,
+          "median_holding_s": 464.559741,
+          "mean_mfe_pct": 6.108091990937931,
+          "mean_mae_pct": -11.487020420936284,
+          "mean_time_to_peak_s": 1531.7556886919785,
+          "exit_reasons": {
+            "no_entry_state": 4,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 116,
+            "time_exit_3h": 808,
+            "trailing_stop": 3,
+            "unmeasured_no_post_entry_state": 5
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 13.9392978400394,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -6.086817968072411,
+          "expectancy_sol": -0.0028729780809301775,
+          "profit_factor": 0.5245504282492334,
+          "net_pnl_sol": -2.7120913083980875,
+          "win_rate_closed": 0.031016042780748664,
+          "n_closed": 935
+        }
+      },
+      "validation": {
+        "phase7_costs": {
+          "n_opportunities_scope": 499,
+          "n_eligible": 436,
+          "n_decisions": 436,
+          "n_trades": 436,
+          "n_closed": 419,
+          "n_unmeasured": 17,
+          "unsellable_rate_unmeasured_share": 0.0389908256880734,
+          "win_rate_closed": 0.011933174224343675,
+          "avg_win_sol_closed": 0.013233638529765043,
+          "avg_loss_sol_closed": -0.006416285396994947,
+          "expectancy_sol": -0.007839814132355695,
+          "expectancy_pct": -16.60977570414342,
+          "net_pnl_sol": -3.418158961707083,
+          "profit_factor": 0.018990235335997512,
+          "max_drawdown_sol": 3.418158961707081,
+          "max_drawdown_pct_of_deployed": 16.609775704143413,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4204545810550682,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 126.78121,
+          "median_holding_s": 2178.666524,
+          "mean_mfe_pct": -0.3756489904262018,
+          "mean_mae_pct": -6.2178170617744435,
+          "mean_time_to_peak_s": 175.07416458949882,
+          "exit_reasons": {
+            "stop_loss": 27,
+            "time_exit_3h": 391,
+            "trailing_stop": 1,
+            "unmeasured_no_post_entry_state": 17
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 16.609775704143413,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -10.349668411342922,
+          "expectancy_sol": -0.004885043490153859,
+          "profit_factor": 0.038387860389890255,
+          "net_pnl_sol": -2.1298789617070826,
+          "win_rate_closed": 0.014319809069212411,
+          "n_closed": 419
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 425,
+          "n_decisions": 425,
+          "n_trades": 425,
+          "n_closed": 406,
+          "n_unmeasured": 19,
+          "unsellable_rate_unmeasured_share": 0.04470588235294118,
+          "win_rate_closed": 0.027093596059113302,
+          "avg_win_sol_closed": 0.05815339208703301,
+          "avg_loss_sol_closed": -0.007280884865324046,
+          "expectancy_sol": -0.007439193432577966,
+          "expectancy_pct": -15.761003035122808,
+          "net_pnl_sol": -3.1616572088456354,
+          "profit_factor": 0.16827922575509047,
+          "max_drawdown_sol": 3.1616572088456336,
+          "max_drawdown_pct_of_deployed": 15.761003035122801,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4211277327241727,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 123.982092,
+          "median_holding_s": 1040.936029,
+          "mean_mfe_pct": 5.410690874402015,
+          "mean_mae_pct": -8.222620877186987,
+          "mean_time_to_peak_s": 189.99661369211825,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 34,
+            "time_exit_3h": 364,
+            "trailing_stop": 7,
+            "unmeasured_no_post_entry_state": 16
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.761003035122801,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.466411808801773,
+          "expectancy_sol": -0.004468146373754436,
+          "profit_factor": 0.26527906523408573,
+          "net_pnl_sol": -1.8989622088456353,
+          "win_rate_closed": 0.03201970443349754,
+          "n_closed": 406
+        }
+      },
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1805,
+          "n_decisions": 1805,
+          "n_trades": 1805,
+          "n_closed": 1760,
+          "n_unmeasured": 45,
+          "unsellable_rate_unmeasured_share": 0.024930747922437674,
+          "win_rate_closed": 0.021022727272727273,
+          "avg_win_sol_closed": 0.09739827333973983,
+          "avg_loss_sol_closed": -0.00786324352438838,
+          "expectancy_sol": -0.006723743755651416,
+          "expectancy_pct": -14.245219821295374,
+          "net_pnl_sol": -12.136357478950806,
+          "profit_factor": 0.2289526483681564,
+          "max_drawdown_sol": 12.136357478950927,
+          "max_drawdown_pct_of_deployed": 14.245219821295516,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4208459930069766,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 142.813056,
+          "median_holding_s": 1301.28162,
+          "mean_mfe_pct": 4.403641806560003,
+          "mean_mae_pct": -9.479553135566382,
+          "mean_time_to_peak_s": 899.2535619596591,
+          "exit_reasons": {
+            "no_entry_state": 7,
+            "partial_2x_then_time_exit": 9,
+            "stop_loss": 177,
+            "time_exit_3h": 1563,
+            "trailing_stop": 11,
+            "unmeasured_no_post_entry_state": 38
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.245219821295516,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -7.912264048723889,
+          "expectancy_sol": -0.003734588630997676,
+          "profit_factor": 0.35823714689521435,
+          "net_pnl_sol": -6.740932478950805,
+          "win_rate_closed": 0.02727272727272727,
+          "n_closed": 1760
+        }
+      }
+    },
+    "NO_FIRST_BLOCK": {
+      "train": {
+        "phase7_costs": {
+          "n_opportunities_scope": 999,
+          "n_eligible": 976,
+          "n_decisions": 976,
+          "n_trades": 976,
+          "n_closed": 966,
+          "n_unmeasured": 10,
+          "unsellable_rate_unmeasured_share": 0.010245901639344262,
+          "win_rate_closed": 0.030020703933747412,
+          "avg_win_sol_closed": 0.03993739652306171,
+          "avg_loss_sol_closed": -0.008671440933673289,
+          "expectancy_sol": -0.007637300876724468,
+          "expectancy_pct": -16.180722196450144,
+          "net_pnl_sol": -7.454005655683081,
+          "profit_factor": 0.13448199335407154,
+          "max_drawdown_sol": 7.454005655683109,
+          "max_drawdown_pct_of_deployed": 16.180722196450205,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4195151831474395,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 174.144071,
+          "median_holding_s": 449.983658,
+          "mean_mfe_pct": 1.9519812565710482,
+          "mean_mae_pct": -11.34230800403962,
+          "mean_time_to_peak_s": 1458.0885417546583,
+          "exit_reasons": {
+            "no_entry_state": 5,
+            "partial_2x_then_time_exit": 7,
+            "stop_loss": 119,
+            "time_exit_3h": 837,
+            "trailing_stop": 3,
+            "unmeasured_no_post_entry_state": 5
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 16.180722196450205,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.803603552382349,
+          "expectancy_sol": -0.004627300876724468,
+          "profit_factor": 0.2201672405673473,
+          "net_pnl_sol": -4.516245655683081,
+          "win_rate_closed": 0.038302277432712216,
+          "n_closed": 966
+        }
+      },
+      "validation": {
+        "phase7_costs": {
+          "n_opportunities_scope": 499,
+          "n_eligible": 479,
+          "n_decisions": 479,
+          "n_trades": 479,
+          "n_closed": 461,
+          "n_unmeasured": 18,
+          "unsellable_rate_unmeasured_share": 0.037578288100208766,
+          "win_rate_closed": 0.010845986984815618,
+          "avg_win_sol_closed": 0.013233638529765043,
+          "avg_loss_sol_closed": -0.005932051624961714,
+          "expectancy_sol": -0.007339326405707133,
+          "expectancy_pct": -15.549420351074433,
+          "net_pnl_sol": -3.5155373483337167,
+          "profit_factor": 0.018473934244933436,
+          "max_drawdown_sol": 3.515537348333718,
+          "max_drawdown_pct_of_deployed": 15.549420351074442,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4175756377185973,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 126.589905,
+          "median_holding_s": 2240.241845,
+          "mean_mfe_pct": -0.15991530139442436,
+          "mean_mae_pct": -5.2428748156403016,
+          "mean_time_to_peak_s": 177.35004649457701,
+          "exit_reasons": {
+            "no_entry_state": 1,
+            "stop_loss": 25,
+            "time_exit_3h": 435,
+            "trailing_stop": 1,
+            "unmeasured_no_post_entry_state": 17
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.549420351074442,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.285465607788632,
+          "expectancy_sol": -0.0043827397668762345,
+          "profit_factor": 0.03892468596640218,
+          "net_pnl_sol": -2.0993323483337165,
+          "win_rate_closed": 0.013015184381778741,
+          "n_closed": 461
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 472,
+          "n_decisions": 472,
+          "n_trades": 472,
+          "n_closed": 451,
+          "n_unmeasured": 21,
+          "unsellable_rate_unmeasured_share": 0.04449152542372881,
+          "win_rate_closed": 0.022172949002217297,
+          "avg_win_sol_closed": 0.06092282901233419,
+          "avg_loss_sol_closed": -0.0066014453235012606,
+          "expectancy_sol": -0.007044097664281174,
+          "expectancy_pct": -14.92393572940927,
+          "net_pnl_sol": -3.324814097540714,
+          "profit_factor": 0.1548606319122778,
+          "max_drawdown_sol": 3.324814097540714,
+          "max_drawdown_pct_of_deployed": 14.92393572940927,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4170807671903145,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 124.285772,
+          "median_holding_s": 1206.246533,
+          "mean_mfe_pct": 4.658678442746225,
+          "mean_mae_pct": -6.757328616488749,
+          "mean_time_to_peak_s": 192.68609919955654,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 32,
+            "time_exit_3h": 412,
+            "trailing_stop": 6,
+            "unmeasured_no_post_entry_state": 18
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.92393572940927,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -8.641392997435696,
+          "expectancy_sol": -0.004078737494789648,
+          "profit_factor": 0.25260472587849253,
+          "net_pnl_sol": -1.9251640975407138,
+          "win_rate_closed": 0.026607538802660754,
+          "n_closed": 451
+        }
+      },
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1927,
+          "n_decisions": 1927,
+          "n_trades": 1927,
+          "n_closed": 1878,
+          "n_unmeasured": 49,
+          "unsellable_rate_unmeasured_share": 0.02542812662169175,
+          "win_rate_closed": 0.023429179978700747,
+          "avg_win_sol_closed": 0.041672295044112656,
+          "avg_loss_sol_closed": -0.00749258074345609,
+          "expectancy_sol": -0.0074179331092670015,
+          "expectancy_pct": -15.715959977260596,
+          "net_pnl_sol": -14.294357101557512,
+          "profit_factor": 0.11368973345805511,
+          "max_drawdown_sol": 14.294357101557615,
+          "max_drawdown_pct_of_deployed": 15.715959977260713,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4184365367455216,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 140.676928,
+          "median_holding_s": 1355.142495,
+          "mean_mfe_pct": 2.0835766334309636,
+          "mean_mae_pct": -8.743977650665004,
+          "mean_time_to_peak_s": 839.8154065537806,
+          "exit_reasons": {
+            "no_entry_state": 9,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 176,
+            "time_exit_3h": 1684,
+            "trailing_stop": 10,
+            "unmeasured_no_post_entry_state": 40
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.715959977260713,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.390136267797391,
+          "expectancy_sol": -0.004432144318400368,
+          "profit_factor": 0.19056524890262797,
+          "net_pnl_sol": -8.54074210155751,
+          "win_rate_closed": 0.029286474973375932,
+          "n_closed": 1878
+        }
+      }
+    },
+    "NO_BUNDLE": {
+      "train": {
+        "phase7_costs": {
+          "n_opportunities_scope": 999,
+          "n_eligible": 921,
+          "n_decisions": 921,
+          "n_trades": 921,
+          "n_closed": 912,
+          "n_unmeasured": 9,
+          "unsellable_rate_unmeasured_share": 0.009771986970684038,
+          "win_rate_closed": 0.021929824561403508,
+          "avg_win_sol_closed": 0.053675962292456594,
+          "avg_loss_sol_closed": -0.008603851691376136,
+          "expectancy_sol": -0.007643280632853835,
+          "expectancy_pct": -16.193391171300497,
+          "net_pnl_sol": -7.039461462858382,
+          "profit_factor": 0.1323211880310455,
+          "max_drawdown_sol": 7.039461462858403,
+          "max_drawdown_pct_of_deployed": 16.193391171300547,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4208870377471337,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 179.330447,
+          "median_holding_s": 472.408725,
+          "mean_mfe_pct": 1.7168417204070465,
+          "mean_mae_pct": -11.143133099477105,
+          "mean_time_to_peak_s": 1532.323105411184,
+          "exit_reasons": {
+            "no_entry_state": 4,
+            "partial_2x_then_time_exit": 7,
+            "stop_loss": 110,
+            "time_exit_3h": 792,
+            "trailing_stop": 3,
+            "unmeasured_no_post_entry_state": 5
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 16.193391171300547,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.812810464993794,
+          "expectancy_sol": -0.00463164653947707,
+          "profit_factor": 0.2142732598058757,
+          "net_pnl_sol": -4.265746462858382,
+          "win_rate_closed": 0.03070175438596491,
+          "n_closed": 912
+        }
+      },
+      "validation": {
+        "phase7_costs": {
+          "n_opportunities_scope": 499,
+          "n_eligible": 417,
+          "n_decisions": 417,
+          "n_trades": 417,
+          "n_closed": 400,
+          "n_unmeasured": 17,
+          "unsellable_rate_unmeasured_share": 0.0407673860911271,
+          "win_rate_closed": 0.0125,
+          "avg_win_sol_closed": 0.013233638529765043,
+          "avg_loss_sol_closed": -0.006029668386173625,
+          "expectancy_sol": -0.007538455203572558,
+          "expectancy_pct": -15.971303397399486,
+          "net_pnl_sol": -3.1435358198897565,
+          "profit_factor": 0.020615044998025297,
+          "max_drawdown_sol": 3.1435358198897543,
+          "max_drawdown_pct_of_deployed": 15.971303397399476,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4206946312720194,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 126.941521,
+          "median_holding_s": 2174.532793,
+          "mean_mfe_pct": -0.4493054503415288,
+          "mean_mae_pct": -5.412273466931947,
+          "mean_time_to_peak_s": 177.15008875750001,
+          "exit_reasons": {
+            "stop_loss": 22,
+            "time_exit_3h": 377,
+            "trailing_stop": 1,
+            "unmeasured_no_post_entry_state": 17
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.971303397399476,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.716527557054814,
+          "expectancy_sol": -0.004586201006929871,
+          "profit_factor": 0.042566540331724585,
+          "net_pnl_sol": -1.9124458198897565,
+          "win_rate_closed": 0.015,
+          "n_closed": 400
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 397,
+          "n_decisions": 397,
+          "n_trades": 397,
+          "n_closed": 379,
+          "n_unmeasured": 18,
+          "unsellable_rate_unmeasured_share": 0.04534005037783375,
+          "win_rate_closed": 0.023746701846965697,
+          "avg_win_sol_closed": 0.0652937346440215,
+          "avg_loss_sol_closed": -0.00668496723000613,
+          "expectancy_sol": -0.006958398648126132,
+          "expectancy_pct": -14.742370017216382,
+          "net_pnl_sol": -2.7624842633060744,
+          "profit_factor": 0.17540930785463066,
+          "max_drawdown_sol": 2.7624842633060736,
+          "max_drawdown_pct_of_deployed": 14.742370017216377,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.421230823022288,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 123.524752,
+          "median_holding_s": 1072.61821,
+          "mean_mfe_pct": 5.153231450174691,
+          "mean_mae_pct": -6.90222597307534,
+          "mean_time_to_peak_s": 189.63453294722956,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 26,
+            "time_exit_3h": 347,
+            "trailing_stop": 5,
+            "unmeasured_no_post_entry_state": 15
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.742370017216377,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -8.46163100001107,
+          "expectancy_sol": -0.003993889832005226,
+          "profit_factor": 0.28259159045552196,
+          "net_pnl_sol": -1.5855742633060745,
+          "win_rate_closed": 0.029023746701846966,
+          "n_closed": 379
+        }
+      },
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1735,
+          "n_decisions": 1735,
+          "n_trades": 1735,
+          "n_closed": 1691,
+          "n_unmeasured": 44,
+          "unsellable_rate_unmeasured_share": 0.025360230547550433,
+          "win_rate_closed": 0.020106445890005913,
+          "avg_win_sol_closed": 0.05080385442041619,
+          "avg_loss_sol_closed": -0.007561733612763044,
+          "expectancy_sol": -0.007461372649022601,
+          "expectancy_pct": -15.807992900471612,
+          "net_pnl_sol": -12.945481546054213,
+          "profit_factor": 0.1177232407864347,
+          "max_drawdown_sol": 12.945481546054305,
+          "max_drawdown_pct_of_deployed": 15.807992900471726,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4209189925493837,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 143.071715,
+          "median_holding_s": 1321.04834,
+          "mean_mfe_pct": 1.9746376040749984,
+          "mean_mae_pct": -8.837013848191278,
+          "mean_time_to_peak_s": 910.8280281638083,
+          "exit_reasons": {
+            "no_entry_state": 7,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 158,
+            "time_exit_3h": 1516,
+            "trailing_stop": 9,
+            "unmeasured_no_post_entry_state": 37
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.807992900471726,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.480494487928262,
+          "expectancy_sol": -0.00447479339830214,
+          "profit_factor": 0.19435078999245764,
+          "net_pnl_sol": -7.763766546054213,
+          "win_rate_closed": 0.026611472501478415,
+          "n_closed": 1691
+        }
+      }
+    },
+    "NO_FILTERS": {
+      "train": {
+        "phase7_costs": {
+          "n_opportunities_scope": 999,
+          "n_eligible": 999,
+          "n_decisions": 999,
+          "n_trades": 999,
+          "n_closed": 989,
+          "n_unmeasured": 10,
+          "unsellable_rate_unmeasured_share": 0.01001001001001001,
+          "win_rate_closed": 0.030333670374115267,
+          "avg_win_sol_closed": 0.09941819537612812,
+          "avg_loss_sol_closed": -0.008828551994271773,
+          "expectancy_sol": -0.005977062563786574,
+          "expectancy_pct": -12.663268143615621,
+          "net_pnl_sol": -5.971085501222787,
+          "profit_factor": 0.33311019189077484,
+          "max_drawdown_sol": 6.488082541054903,
+          "max_drawdown_pct_of_deployed": 13.759697284264991,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4195601852102369,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 174.048034,
+          "median_holding_s": 441.734312,
+          "mean_mfe_pct": 6.097998236970042,
+          "mean_mae_pct": -11.662786894595126,
+          "mean_time_to_peak_s": 1459.2784915338727,
+          "exit_reasons": {
+            "no_entry_state": 5,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 125,
+            "time_exit_3h": 853,
+            "trailing_stop": 3,
+            "unmeasured_no_post_entry_state": 5
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 13.759697284264991,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -6.282957748474718,
+          "expectancy_sol": -0.002965556057280067,
+          "profit_factor": 0.511649217552141,
+          "net_pnl_sol": -2.962590501222787,
+          "win_rate_closed": 0.03842264914054601,
+          "n_closed": 989
+        }
+      },
+      "validation": {
+        "phase7_costs": {
+          "n_opportunities_scope": 499,
+          "n_eligible": 499,
+          "n_decisions": 499,
+          "n_trades": 499,
+          "n_closed": 481,
+          "n_unmeasured": 18,
+          "unsellable_rate_unmeasured_share": 0.036072144288577156,
+          "win_rate_closed": 0.010395010395010396,
+          "avg_win_sol_closed": 0.013233638529765043,
+          "avg_loss_sol_closed": -0.006268794451515441,
+          "expectancy_sol": -0.007604144220987023,
+          "expectancy_pct": -16.11047504446403,
+          "net_pnl_sol": -3.7944679662725247,
+          "profit_factor": 0.017139194144447017,
+          "max_drawdown_sol": 3.7944679662725247,
+          "max_drawdown_pct_of_deployed": 16.110475044464035,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4174562873566607,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 126.448513,
+          "median_holding_s": 2240.344064,
+          "mean_mfe_pct": -0.1097293438235531,
+          "mean_mae_pct": -5.94325439855556,
+          "mean_time_to_peak_s": 175.51035724324325,
+          "exit_reasons": {
+            "no_entry_state": 1,
+            "stop_loss": 30,
+            "time_exit_3h": 450,
+            "trailing_stop": 1,
+            "unmeasured_no_post_entry_state": 17
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 16.110475044464035,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.841984673892382,
+          "expectancy_sol": -0.004645416766077204,
+          "profit_factor": 0.03538173657312021,
+          "net_pnl_sol": -2.3180629662725245,
+          "win_rate_closed": 0.012474012474012475,
+          "n_closed": 481
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 500,
+          "n_decisions": 500,
+          "n_trades": 500,
+          "n_closed": 478,
+          "n_unmeasured": 22,
+          "unsellable_rate_unmeasured_share": 0.044,
+          "win_rate_closed": 0.02510460251046025,
+          "avg_win_sol_closed": 0.0551059992737093,
+          "avg_loss_sol_closed": -0.007111049429967353,
+          "expectancy_sol": -0.00744797408616055,
+          "expectancy_pct": -15.779606114746928,
+          "net_pnl_sol": -3.7239870430802746,
+          "profit_factor": 0.15079428286960891,
+          "max_drawdown_sol": 3.7239870430802755,
+          "max_drawdown_pct_of_deployed": 15.77960611474693,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4172270397405975,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 124.332157,
+          "median_holding_s": 1184.629116,
+          "mean_mfe_pct": 4.905292370438405,
+          "mean_mae_pct": -7.887020163972361,
+          "mean_time_to_peak_s": 192.82127178033474,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 40,
+            "time_exit_3h": 429,
+            "trailing_stop": 8,
+            "unmeasured_no_post_entry_state": 19
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.77960611474693,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.485390013052012,
+          "expectancy_sol": -0.004477104086160549,
+          "profit_factor": 0.24124413162056452,
+          "net_pnl_sol": -2.238552043080275,
+          "win_rate_closed": 0.029288702928870293,
+          "n_closed": 478
+        }
+      },
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1998,
+          "n_decisions": 1998,
+          "n_trades": 1998,
+          "n_closed": 1948,
+          "n_unmeasured": 50,
+          "unsellable_rate_unmeasured_share": 0.025025025025025027,
+          "win_rate_closed": 0.024127310061601643,
+          "avg_win_sol_closed": 0.07893587330249319,
+          "avg_loss_sol_closed": -0.007766584195577468,
+          "expectancy_sol": -0.0067515217770648586,
+          "expectancy_pct": -14.304071561578091,
+          "net_pnl_sol": -13.489540510575587,
+          "profit_factor": 0.2157028004917766,
+          "max_drawdown_sol": 13.489540510575702,
+          "max_drawdown_pct_of_deployed": 14.304071561578214,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4184504243105427,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 140.637437,
+          "median_holding_s": 1338.726561,
+          "mean_mfe_pct": 4.272520634011191,
+          "mean_mae_pct": -9.324023225276484,
+          "mean_time_to_peak_s": 831.5274527063656,
+          "exit_reasons": {
+            "no_entry_state": 9,
+            "partial_2x_then_time_exit": 9,
+            "stop_loss": 195,
+            "time_exit_3h": 1732,
+            "trailing_stop": 12,
+            "unmeasured_no_post_entry_state": 41
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.304071561578214,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -7.973233308070343,
+          "expectancy_sol": -0.003763366121409202,
+          "profit_factor": 0.34157009287700607,
+          "net_pnl_sol": -7.519205510575586,
+          "win_rate_closed": 0.029774127310061602,
+          "n_closed": 1948
+        }
+      }
+    }
+  },
+  "bundle_layer_empty": true,
+  "first_block_layer_empty": false,
+  "experiment3_walk_forward": [
+    {
+      "window": 1,
+      "train_n": 999,
+      "test_n": 499,
+      "test_period": [
+        "2026-11-25 02:43:58.239488",
+        "2026-11-26 18:55:07.021415"
+      ],
+      "configs": {
+        "FULL": {
+          "phase7_costs": {
+            "n_opportunities_scope": 499,
+            "n_eligible": 417,
+            "n_decisions": 417,
+            "n_trades": 417,
+            "n_closed": 400,
+            "n_unmeasured": 17,
+            "unsellable_rate_unmeasured_share": 0.0407673860911271,
+            "win_rate_closed": 0.0125,
+            "avg_win_sol_closed": 0.013233638529765043,
+            "avg_loss_sol_closed": -0.006029668386173625,
+            "expectancy_sol": -0.007538455203572558,
+            "expectancy_pct": -15.971303397399486,
+            "net_pnl_sol": -3.1435358198897565,
+            "profit_factor": 0.020615044998025297,
+            "max_drawdown_sol": 3.1435358198897543,
+            "max_drawdown_pct_of_deployed": 15.971303397399476,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4206946312720194,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 126.941521,
+            "median_holding_s": 2174.532793,
+            "mean_mfe_pct": -0.4493054503415288,
+            "mean_mae_pct": -5.412273466931947,
+            "mean_time_to_peak_s": 177.15008875750001,
+            "exit_reasons": {
+              "stop_loss": 22,
+              "time_exit_3h": 377,
+              "trailing_stop": 1,
+              "unmeasured_no_post_entry_state": 17
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 15.971303397399476,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -9.716527557054814,
+            "expectancy_sol": -0.004586201006929871,
+            "profit_factor": 0.042566540331724585,
+            "net_pnl_sol": -1.9124458198897565,
+            "win_rate_closed": 0.015,
+            "n_closed": 400
+          }
+        },
+        "NO_DEPLOYER": {
+          "phase7_costs": {
+            "n_opportunities_scope": 499,
+            "n_eligible": 436,
+            "n_decisions": 436,
+            "n_trades": 436,
+            "n_closed": 419,
+            "n_unmeasured": 17,
+            "unsellable_rate_unmeasured_share": 0.0389908256880734,
+            "win_rate_closed": 0.011933174224343675,
+            "avg_win_sol_closed": 0.013233638529765043,
+            "avg_loss_sol_closed": -0.006416285396994947,
+            "expectancy_sol": -0.007839814132355695,
+            "expectancy_pct": -16.60977570414342,
+            "net_pnl_sol": -3.418158961707083,
+            "profit_factor": 0.018990235335997512,
+            "max_drawdown_sol": 3.418158961707081,
+            "max_drawdown_pct_of_deployed": 16.609775704143413,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4204545810550682,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 126.78121,
+            "median_holding_s": 2178.666524,
+            "mean_mfe_pct": -0.3756489904262018,
+            "mean_mae_pct": -6.2178170617744435,
+            "mean_time_to_peak_s": 175.07416458949882,
+            "exit_reasons": {
+              "stop_loss": 27,
+              "time_exit_3h": 391,
+              "trailing_stop": 1,
+              "unmeasured_no_post_entry_state": 17
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 16.609775704143413,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -10.349668411342922,
+            "expectancy_sol": -0.004885043490153859,
+            "profit_factor": 0.038387860389890255,
+            "net_pnl_sol": -2.1298789617070826,
+            "win_rate_closed": 0.014319809069212411,
+            "n_closed": 419
+          }
+        },
+        "NO_FIRST_BLOCK": {
+          "phase7_costs": {
+            "n_opportunities_scope": 499,
+            "n_eligible": 479,
+            "n_decisions": 479,
+            "n_trades": 479,
+            "n_closed": 461,
+            "n_unmeasured": 18,
+            "unsellable_rate_unmeasured_share": 0.037578288100208766,
+            "win_rate_closed": 0.010845986984815618,
+            "avg_win_sol_closed": 0.013233638529765043,
+            "avg_loss_sol_closed": -0.005932051624961714,
+            "expectancy_sol": -0.007339326405707133,
+            "expectancy_pct": -15.549420351074433,
+            "net_pnl_sol": -3.5155373483337167,
+            "profit_factor": 0.018473934244933436,
+            "max_drawdown_sol": 3.515537348333718,
+            "max_drawdown_pct_of_deployed": 15.549420351074442,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4175756377185973,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 126.589905,
+            "median_holding_s": 2240.241845,
+            "mean_mfe_pct": -0.15991530139442436,
+            "mean_mae_pct": -5.2428748156403016,
+            "mean_time_to_peak_s": 177.35004649457701,
+            "exit_reasons": {
+              "no_entry_state": 1,
+              "stop_loss": 25,
+              "time_exit_3h": 435,
+              "trailing_stop": 1,
+              "unmeasured_no_post_entry_state": 17
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 15.549420351074442,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -9.285465607788632,
+            "expectancy_sol": -0.0043827397668762345,
+            "profit_factor": 0.03892468596640218,
+            "net_pnl_sol": -2.0993323483337165,
+            "win_rate_closed": 0.013015184381778741,
+            "n_closed": 461
+          }
+        },
+        "NO_BUNDLE": {
+          "phase7_costs": {
+            "n_opportunities_scope": 499,
+            "n_eligible": 417,
+            "n_decisions": 417,
+            "n_trades": 417,
+            "n_closed": 400,
+            "n_unmeasured": 17,
+            "unsellable_rate_unmeasured_share": 0.0407673860911271,
+            "win_rate_closed": 0.0125,
+            "avg_win_sol_closed": 0.013233638529765043,
+            "avg_loss_sol_closed": -0.006029668386173625,
+            "expectancy_sol": -0.007538455203572558,
+            "expectancy_pct": -15.971303397399486,
+            "net_pnl_sol": -3.1435358198897565,
+            "profit_factor": 0.020615044998025297,
+            "max_drawdown_sol": 3.1435358198897543,
+            "max_drawdown_pct_of_deployed": 15.971303397399476,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4206946312720194,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 126.941521,
+            "median_holding_s": 2174.532793,
+            "mean_mfe_pct": -0.4493054503415288,
+            "mean_mae_pct": -5.412273466931947,
+            "mean_time_to_peak_s": 177.15008875750001,
+            "exit_reasons": {
+              "stop_loss": 22,
+              "time_exit_3h": 377,
+              "trailing_stop": 1,
+              "unmeasured_no_post_entry_state": 17
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 15.971303397399476,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -9.716527557054814,
+            "expectancy_sol": -0.004586201006929871,
+            "profit_factor": 0.042566540331724585,
+            "net_pnl_sol": -1.9124458198897565,
+            "win_rate_closed": 0.015,
+            "n_closed": 400
+          }
+        },
+        "NO_FILTERS": {
+          "phase7_costs": {
+            "n_opportunities_scope": 499,
+            "n_eligible": 499,
+            "n_decisions": 499,
+            "n_trades": 499,
+            "n_closed": 481,
+            "n_unmeasured": 18,
+            "unsellable_rate_unmeasured_share": 0.036072144288577156,
+            "win_rate_closed": 0.010395010395010396,
+            "avg_win_sol_closed": 0.013233638529765043,
+            "avg_loss_sol_closed": -0.006268794451515441,
+            "expectancy_sol": -0.007604144220987023,
+            "expectancy_pct": -16.11047504446403,
+            "net_pnl_sol": -3.7944679662725247,
+            "profit_factor": 0.017139194144447017,
+            "max_drawdown_sol": 3.7944679662725247,
+            "max_drawdown_pct_of_deployed": 16.110475044464035,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4174562873566607,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 126.448513,
+            "median_holding_s": 2240.344064,
+            "mean_mfe_pct": -0.1097293438235531,
+            "mean_mae_pct": -5.94325439855556,
+            "mean_time_to_peak_s": 175.51035724324325,
+            "exit_reasons": {
+              "no_entry_state": 1,
+              "stop_loss": 30,
+              "time_exit_3h": 450,
+              "trailing_stop": 1,
+              "unmeasured_no_post_entry_state": 17
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 16.110475044464035,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -9.841984673892382,
+            "expectancy_sol": -0.004645416766077204,
+            "profit_factor": 0.03538173657312021,
+            "net_pnl_sol": -2.3180629662725245,
+            "win_rate_closed": 0.012474012474012475,
+            "n_closed": 481
+          }
+        }
+      }
+    },
+    {
+      "window": 2,
+      "train_n": 1498,
+      "test_n": 500,
+      "test_period": [
+        "2026-11-26 18:55:13.120899",
+        "2026-11-26 19:59:32.912913"
+      ],
+      "configs": {
+        "FULL": {
+          "phase7_costs": {
+            "n_opportunities_scope": 500,
+            "n_eligible": 397,
+            "n_decisions": 397,
+            "n_trades": 397,
+            "n_closed": 379,
+            "n_unmeasured": 18,
+            "unsellable_rate_unmeasured_share": 0.04534005037783375,
+            "win_rate_closed": 0.023746701846965697,
+            "avg_win_sol_closed": 0.0652937346440215,
+            "avg_loss_sol_closed": -0.00668496723000613,
+            "expectancy_sol": -0.006958398648126132,
+            "expectancy_pct": -14.742370017216382,
+            "net_pnl_sol": -2.7624842633060744,
+            "profit_factor": 0.17540930785463066,
+            "max_drawdown_sol": 2.7624842633060736,
+            "max_drawdown_pct_of_deployed": 14.742370017216377,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.421230823022288,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 123.524752,
+            "median_holding_s": 1072.61821,
+            "mean_mfe_pct": 5.153231450174691,
+            "mean_mae_pct": -6.90222597307534,
+            "mean_time_to_peak_s": 189.63453294722956,
+            "exit_reasons": {
+              "no_entry_state": 3,
+              "partial_2x_then_time_exit": 1,
+              "stop_loss": 26,
+              "time_exit_3h": 347,
+              "trailing_stop": 5,
+              "unmeasured_no_post_entry_state": 15
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 14.742370017216377,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -8.46163100001107,
+            "expectancy_sol": -0.003993889832005226,
+            "profit_factor": 0.28259159045552196,
+            "net_pnl_sol": -1.5855742633060745,
+            "win_rate_closed": 0.029023746701846966,
+            "n_closed": 379
+          }
+        },
+        "NO_DEPLOYER": {
+          "phase7_costs": {
+            "n_opportunities_scope": 500,
+            "n_eligible": 425,
+            "n_decisions": 425,
+            "n_trades": 425,
+            "n_closed": 406,
+            "n_unmeasured": 19,
+            "unsellable_rate_unmeasured_share": 0.04470588235294118,
+            "win_rate_closed": 0.027093596059113302,
+            "avg_win_sol_closed": 0.05815339208703301,
+            "avg_loss_sol_closed": -0.007280884865324046,
+            "expectancy_sol": -0.007439193432577966,
+            "expectancy_pct": -15.761003035122808,
+            "net_pnl_sol": -3.1616572088456354,
+            "profit_factor": 0.16827922575509047,
+            "max_drawdown_sol": 3.1616572088456336,
+            "max_drawdown_pct_of_deployed": 15.761003035122801,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4211277327241727,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 123.982092,
+            "median_holding_s": 1040.936029,
+            "mean_mfe_pct": 5.410690874402015,
+            "mean_mae_pct": -8.222620877186987,
+            "mean_time_to_peak_s": 189.99661369211825,
+            "exit_reasons": {
+              "no_entry_state": 3,
+              "partial_2x_then_time_exit": 1,
+              "stop_loss": 34,
+              "time_exit_3h": 364,
+              "trailing_stop": 7,
+              "unmeasured_no_post_entry_state": 16
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 15.761003035122801,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -9.466411808801773,
+            "expectancy_sol": -0.004468146373754436,
+            "profit_factor": 0.26527906523408573,
+            "net_pnl_sol": -1.8989622088456353,
+            "win_rate_closed": 0.03201970443349754,
+            "n_closed": 406
+          }
+        },
+        "NO_FIRST_BLOCK": {
+          "phase7_costs": {
+            "n_opportunities_scope": 500,
+            "n_eligible": 472,
+            "n_decisions": 472,
+            "n_trades": 472,
+            "n_closed": 451,
+            "n_unmeasured": 21,
+            "unsellable_rate_unmeasured_share": 0.04449152542372881,
+            "win_rate_closed": 0.022172949002217297,
+            "avg_win_sol_closed": 0.06092282901233419,
+            "avg_loss_sol_closed": -0.0066014453235012606,
+            "expectancy_sol": -0.007044097664281174,
+            "expectancy_pct": -14.92393572940927,
+            "net_pnl_sol": -3.324814097540714,
+            "profit_factor": 0.1548606319122778,
+            "max_drawdown_sol": 3.324814097540714,
+            "max_drawdown_pct_of_deployed": 14.92393572940927,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4170807671903145,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 124.285772,
+            "median_holding_s": 1206.246533,
+            "mean_mfe_pct": 4.658678442746225,
+            "mean_mae_pct": -6.757328616488749,
+            "mean_time_to_peak_s": 192.68609919955654,
+            "exit_reasons": {
+              "no_entry_state": 3,
+              "partial_2x_then_time_exit": 1,
+              "stop_loss": 32,
+              "time_exit_3h": 412,
+              "trailing_stop": 6,
+              "unmeasured_no_post_entry_state": 18
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 14.92393572940927,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -8.641392997435696,
+            "expectancy_sol": -0.004078737494789648,
+            "profit_factor": 0.25260472587849253,
+            "net_pnl_sol": -1.9251640975407138,
+            "win_rate_closed": 0.026607538802660754,
+            "n_closed": 451
+          }
+        },
+        "NO_BUNDLE": {
+          "phase7_costs": {
+            "n_opportunities_scope": 500,
+            "n_eligible": 397,
+            "n_decisions": 397,
+            "n_trades": 397,
+            "n_closed": 379,
+            "n_unmeasured": 18,
+            "unsellable_rate_unmeasured_share": 0.04534005037783375,
+            "win_rate_closed": 0.023746701846965697,
+            "avg_win_sol_closed": 0.0652937346440215,
+            "avg_loss_sol_closed": -0.00668496723000613,
+            "expectancy_sol": -0.006958398648126132,
+            "expectancy_pct": -14.742370017216382,
+            "net_pnl_sol": -2.7624842633060744,
+            "profit_factor": 0.17540930785463066,
+            "max_drawdown_sol": 2.7624842633060736,
+            "max_drawdown_pct_of_deployed": 14.742370017216377,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.421230823022288,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 123.524752,
+            "median_holding_s": 1072.61821,
+            "mean_mfe_pct": 5.153231450174691,
+            "mean_mae_pct": -6.90222597307534,
+            "mean_time_to_peak_s": 189.63453294722956,
+            "exit_reasons": {
+              "no_entry_state": 3,
+              "partial_2x_then_time_exit": 1,
+              "stop_loss": 26,
+              "time_exit_3h": 347,
+              "trailing_stop": 5,
+              "unmeasured_no_post_entry_state": 15
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 14.742370017216377,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -8.46163100001107,
+            "expectancy_sol": -0.003993889832005226,
+            "profit_factor": 0.28259159045552196,
+            "net_pnl_sol": -1.5855742633060745,
+            "win_rate_closed": 0.029023746701846966,
+            "n_closed": 379
+          }
+        },
+        "NO_FILTERS": {
+          "phase7_costs": {
+            "n_opportunities_scope": 500,
+            "n_eligible": 500,
+            "n_decisions": 500,
+            "n_trades": 500,
+            "n_closed": 478,
+            "n_unmeasured": 22,
+            "unsellable_rate_unmeasured_share": 0.044,
+            "win_rate_closed": 0.02510460251046025,
+            "avg_win_sol_closed": 0.0551059992737093,
+            "avg_loss_sol_closed": -0.007111049429967353,
+            "expectancy_sol": -0.00744797408616055,
+            "expectancy_pct": -15.779606114746928,
+            "net_pnl_sol": -3.7239870430802746,
+            "profit_factor": 0.15079428286960891,
+            "max_drawdown_sol": 3.7239870430802755,
+            "max_drawdown_pct_of_deployed": 15.77960611474693,
+            "avg_slippage_pct_modelled_vs_seed_spot": 1.4172270397405975,
+            "entry_delay_nominal_ms": 400,
+            "median_first_post_entry_state_delay_s": 124.332157,
+            "median_holding_s": 1184.629116,
+            "mean_mfe_pct": 4.905292370438405,
+            "mean_mae_pct": -7.887020163972361,
+            "mean_time_to_peak_s": 192.82127178033474,
+            "exit_reasons": {
+              "no_entry_state": 3,
+              "partial_2x_then_time_exit": 1,
+              "stop_loss": 40,
+              "time_exit_3h": 429,
+              "trailing_stop": 8,
+              "unmeasured_no_post_entry_state": 19
+            }
+          },
+          "phase7_gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct_of_deployed": true,
+              "unmeasured_le_10pct": true
+            },
+            "passed": false,
+            "drawdown_pct_of_deployed": 15.77960611474693,
+            "unvalidated_n_closed_lt_30": false,
+            "verdict": "FAIL"
+          },
+          "phase5_costs_no_network": {
+            "expectancy_pct": -9.485390013052012,
+            "expectancy_sol": -0.004477104086160549,
+            "profit_factor": 0.24124413162056452,
+            "net_pnl_sol": -2.238552043080275,
+            "win_rate_closed": 0.029288702928870293,
+            "n_closed": 478
+          }
+        }
+      }
+    }
+  ],
+  "corrected_features_computed": 1998,
+  "experiment2_corrected_rerun": {
+    "ALL_unfiltered": {
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1998,
+          "n_decisions": 1998,
+          "n_trades": 1998,
+          "n_closed": 1948,
+          "n_unmeasured": 50,
+          "unsellable_rate_unmeasured_share": 0.025025025025025027,
+          "win_rate_closed": 0.024127310061601643,
+          "avg_win_sol_closed": 0.07893587330249319,
+          "avg_loss_sol_closed": -0.007766584195577468,
+          "expectancy_sol": -0.0067515217770648586,
+          "expectancy_pct": -14.304071561578091,
+          "net_pnl_sol": -13.489540510575587,
+          "profit_factor": 0.2157028004917766,
+          "max_drawdown_sol": 13.489540510575702,
+          "max_drawdown_pct_of_deployed": 14.304071561578214,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4184504243105427,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 140.637437,
+          "median_holding_s": 1338.726561,
+          "mean_mfe_pct": 4.272520634011191,
+          "mean_mae_pct": -9.324023225276484,
+          "mean_time_to_peak_s": 831.5274527063656,
+          "exit_reasons": {
+            "no_entry_state": 9,
+            "partial_2x_then_time_exit": 9,
+            "stop_loss": 195,
+            "time_exit_3h": 1732,
+            "trailing_stop": 12,
+            "unmeasured_no_post_entry_state": 41
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.304071561578214,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -7.973233308070343,
+          "expectancy_sol": -0.003763366121409202,
+          "profit_factor": 0.34157009287700607,
+          "net_pnl_sol": -7.519205510575586,
+          "win_rate_closed": 0.029774127310061602,
+          "n_closed": 1948
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 500,
+          "n_decisions": 500,
+          "n_trades": 500,
+          "n_closed": 478,
+          "n_unmeasured": 22,
+          "unsellable_rate_unmeasured_share": 0.044,
+          "win_rate_closed": 0.02510460251046025,
+          "avg_win_sol_closed": 0.0551059992737093,
+          "avg_loss_sol_closed": -0.007111049429967353,
+          "expectancy_sol": -0.00744797408616055,
+          "expectancy_pct": -15.779606114746928,
+          "net_pnl_sol": -3.7239870430802746,
+          "profit_factor": 0.15079428286960891,
+          "max_drawdown_sol": 3.7239870430802755,
+          "max_drawdown_pct_of_deployed": 15.77960611474693,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4172270397405975,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 124.332157,
+          "median_holding_s": 1184.629116,
+          "mean_mfe_pct": 4.905292370438405,
+          "mean_mae_pct": -7.887020163972361,
+          "mean_time_to_peak_s": 192.82127178033474,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 40,
+            "time_exit_3h": 429,
+            "trailing_stop": 8,
+            "unmeasured_no_post_entry_state": 19
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.77960611474693,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.485390013052012,
+          "expectancy_sol": -0.004477104086160549,
+          "profit_factor": 0.24124413162056452,
+          "net_pnl_sol": -2.238552043080275,
+          "win_rate_closed": 0.029288702928870293,
+          "n_closed": 478
+        }
+      }
+    },
+    "A_stored_leaky": {
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1927,
+          "n_decisions": 1927,
+          "n_trades": 1927,
+          "n_closed": 1878,
+          "n_unmeasured": 49,
+          "unsellable_rate_unmeasured_share": 0.02542812662169175,
+          "win_rate_closed": 0.023429179978700747,
+          "avg_win_sol_closed": 0.041672295044112656,
+          "avg_loss_sol_closed": -0.00749258074345609,
+          "expectancy_sol": -0.0074179331092670015,
+          "expectancy_pct": -15.715959977260596,
+          "net_pnl_sol": -14.294357101557512,
+          "profit_factor": 0.11368973345805511,
+          "max_drawdown_sol": 14.294357101557615,
+          "max_drawdown_pct_of_deployed": 15.715959977260713,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4184365367455216,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 140.676928,
+          "median_holding_s": 1355.142495,
+          "mean_mfe_pct": 2.0835766334309636,
+          "mean_mae_pct": -8.743977650665004,
+          "mean_time_to_peak_s": 839.8154065537806,
+          "exit_reasons": {
+            "no_entry_state": 9,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 176,
+            "time_exit_3h": 1684,
+            "trailing_stop": 10,
+            "unmeasured_no_post_entry_state": 40
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.715959977260713,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.390136267797391,
+          "expectancy_sol": -0.004432144318400368,
+          "profit_factor": 0.19056524890262797,
+          "net_pnl_sol": -8.54074210155751,
+          "win_rate_closed": 0.029286474973375932,
+          "n_closed": 1878
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 472,
+          "n_decisions": 472,
+          "n_trades": 472,
+          "n_closed": 451,
+          "n_unmeasured": 21,
+          "unsellable_rate_unmeasured_share": 0.04449152542372881,
+          "win_rate_closed": 0.022172949002217297,
+          "avg_win_sol_closed": 0.06092282901233419,
+          "avg_loss_sol_closed": -0.0066014453235012606,
+          "expectancy_sol": -0.007044097664281174,
+          "expectancy_pct": -14.92393572940927,
+          "net_pnl_sol": -3.324814097540714,
+          "profit_factor": 0.1548606319122778,
+          "max_drawdown_sol": 3.324814097540714,
+          "max_drawdown_pct_of_deployed": 14.92393572940927,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4170807671903145,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 124.285772,
+          "median_holding_s": 1206.246533,
+          "mean_mfe_pct": 4.658678442746225,
+          "mean_mae_pct": -6.757328616488749,
+          "mean_time_to_peak_s": 192.68609919955654,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 32,
+            "time_exit_3h": 412,
+            "trailing_stop": 6,
+            "unmeasured_no_post_entry_state": 18
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.92393572940927,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -8.641392997435696,
+          "expectancy_sol": -0.004078737494789648,
+          "profit_factor": 0.25260472587849253,
+          "net_pnl_sol": -1.9251640975407138,
+          "win_rate_closed": 0.026607538802660754,
+          "n_closed": 451
+        }
+      }
+    },
+    "A_corrected_asof": {
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1918,
+          "n_decisions": 1918,
+          "n_trades": 1918,
+          "n_closed": 1869,
+          "n_unmeasured": 49,
+          "unsellable_rate_unmeasured_share": 0.025547445255474453,
+          "win_rate_closed": 0.023006955591225255,
+          "avg_win_sol_closed": 0.04212094706949525,
+          "avg_loss_sol_closed": -0.00750398496095519,
+          "expectancy_sol": -0.0074440150233138075,
+          "expectancy_pct": -15.771218269732643,
+          "net_pnl_sol": -14.277620814715883,
+          "profit_factor": 0.11257510188867276,
+          "max_drawdown_sol": 14.277620814715988,
+          "max_drawdown_pct_of_deployed": 15.77121826973276,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4184289865973392,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 140.740375,
+          "median_holding_s": 1346.329291,
+          "mean_mfe_pct": 2.0289325797404127,
+          "mean_mae_pct": -8.771836273715051,
+          "mean_time_to_peak_s": 841.9481464660246,
+          "exit_reasons": {
+            "no_entry_state": 9,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 176,
+            "time_exit_3h": 1676,
+            "trailing_stop": 9,
+            "unmeasured_no_post_entry_state": 40
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.77121826973276,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.447297695688354,
+          "expectancy_sol": -0.004459124512364902,
+          "profit_factor": 0.18828461274849015,
+          "net_pnl_sol": -8.552600814715882,
+          "win_rate_closed": 0.028892455858747994,
+          "n_closed": 1869
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 467,
+          "n_decisions": 467,
+          "n_trades": 467,
+          "n_closed": 446,
+          "n_unmeasured": 21,
+          "unsellable_rate_unmeasured_share": 0.044967880085653104,
+          "win_rate_closed": 0.020179372197309416,
+          "avg_win_sol_closed": 0.0652053369078534,
+          "avg_loss_sol_closed": -0.00662228786303242,
+          "expectancy_sol": -0.007130399922857575,
+          "expectancy_pct": -15.106779497579609,
+          "net_pnl_sol": -3.3298967639744874,
+          "profit_factor": 0.14983055131604497,
+          "max_drawdown_sol": 3.329896763974487,
+          "max_drawdown_pct_of_deployed": 15.106779497579605,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.417026568731454,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 124.332157,
+          "median_holding_s": 1206.246533,
+          "mean_mfe_pct": 4.455173873146362,
+          "mean_mae_pct": -6.817364027248872,
+          "mean_time_to_peak_s": 193.2124736704036,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 32,
+            "time_exit_3h": 408,
+            "trailing_stop": 5,
+            "unmeasured_no_post_entry_state": 18
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.106779497579605,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -8.832077105825533,
+          "expectancy_sol": -0.004168740393949651,
+          "profit_factor": 0.24265863253119502,
+          "net_pnl_sol": -1.946801763974487,
+          "win_rate_closed": 0.02466367713004484,
+          "n_closed": 446
+        }
+      }
+    },
+    "FULL_corrected_asof": {
+      "full": {
+        "phase7_costs": {
+          "n_opportunities_scope": 1998,
+          "n_eligible": 1726,
+          "n_decisions": 1726,
+          "n_trades": 1726,
+          "n_closed": 1682,
+          "n_unmeasured": 44,
+          "unsellable_rate_unmeasured_share": 0.02549246813441483,
+          "win_rate_closed": 0.019619500594530322,
+          "avg_win_sol_closed": 0.05166517552549967,
+          "avg_loss_sol_closed": -0.007574697423622846,
+          "expectancy_sol": -0.007490582421328264,
+          "expectancy_pct": -15.869878011288696,
+          "net_pnl_sol": -12.928745259212583,
+          "profit_factor": 0.11650855575618072,
+          "max_drawdown_sol": 12.928745259212677,
+          "max_drawdown_pct_of_deployed": 15.869878011288813,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4209236050388279,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 143.24789,
+          "median_holding_s": 1313.495598,
+          "mean_mfe_pct": 1.9133354711309771,
+          "mean_mae_pct": -8.868467529676579,
+          "mean_time_to_peak_s": 913.5778524744352,
+          "exit_reasons": {
+            "no_entry_state": 7,
+            "partial_2x_then_time_exit": 8,
+            "stop_loss": 158,
+            "time_exit_3h": 1508,
+            "trailing_stop": 8,
+            "unmeasured_no_post_entry_state": 37
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 15.869878011288813,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -9.54448570616467,
+          "expectancy_sol": -0.004504997253309724,
+          "profit_factor": 0.19185922537191752,
+          "net_pnl_sol": -7.775625259212584,
+          "win_rate_closed": 0.026159334126040427,
+          "n_closed": 1682
+        }
+      },
+      "test": {
+        "phase7_costs": {
+          "n_opportunities_scope": 500,
+          "n_eligible": 392,
+          "n_decisions": 392,
+          "n_trades": 392,
+          "n_closed": 374,
+          "n_unmeasured": 18,
+          "unsellable_rate_unmeasured_share": 0.04591836734693878,
+          "win_rate_closed": 0.0213903743315508,
+          "avg_win_sol_closed": 0.0706579192304415,
+          "avg_loss_sol_closed": -0.006710765802140382,
+          "expectancy_sol": -0.007060119718724101,
+          "expectancy_pct": -14.95788076000869,
+          "net_pnl_sol": -2.7675669297398477,
+          "profit_factor": 0.16960460201885055,
+          "max_drawdown_sol": 2.7675669297398473,
+          "max_drawdown_pct_of_deployed": 14.957880760008688,
+          "avg_slippage_pct_modelled_vs_seed_spot": 1.4212195176090456,
+          "entry_delay_nominal_ms": 400,
+          "median_first_post_entry_state_delay_s": 123.61821,
+          "median_holding_s": 1072.61821,
+          "mean_mfe_pct": 4.917161201499833,
+          "mean_mae_pct": -6.97575613345488,
+          "mean_time_to_peak_s": 190.22144520053476,
+          "exit_reasons": {
+            "no_entry_state": 3,
+            "partial_2x_then_time_exit": 1,
+            "stop_loss": 26,
+            "time_exit_3h": 343,
+            "trailing_stop": 4,
+            "unmeasured_no_post_entry_state": 15
+          }
+        },
+        "phase7_gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct_of_deployed": true,
+            "unmeasured_le_10pct": true
+          },
+          "passed": false,
+          "drawdown_pct_of_deployed": 14.957880760008688,
+          "unvalidated_n_closed_lt_30": false,
+          "verdict": "FAIL"
+        },
+        "phase5_costs_no_network": {
+          "expectancy_pct": -8.686505154681813,
+          "expectancy_sol": -0.004100030433009816,
+          "profit_factor": 0.27106739906550176,
+          "net_pnl_sol": -1.6072119297398477,
+          "win_rate_closed": 0.026737967914438502,
+          "n_closed": 374
+        }
+      }
+    }
+  },
+  "corrected_reputation_distribution": {
+    "n": 1997,
+    "min": 37.16,
+    "p50": 49.1667,
+    "p90": 49.1667,
+    "max": 58.8889,
+    "n_ge_40": 1927,
+    "n_ge_60": 0
+  },
+  "experiment5_strict": {
+    "corrected_eligible_n": 0,
+    "corrected": {
+      "phase7_costs": {
+        "n_opportunities_scope": 1998,
+        "n_eligible": 0,
+        "n_decisions": 0,
+        "n_trades": 0,
+        "n_closed": 0,
+        "n_unmeasured": 0,
+        "unsellable_rate_unmeasured_share": null,
+        "win_rate_closed": null,
+        "avg_win_sol_closed": null,
+        "avg_loss_sol_closed": null,
+        "expectancy_sol": null,
+        "expectancy_pct": null,
+        "net_pnl_sol": 0,
+        "profit_factor": null,
+        "max_drawdown_sol": 0.0,
+        "max_drawdown_pct_of_deployed": null,
+        "avg_slippage_pct_modelled_vs_seed_spot": null,
+        "entry_delay_nominal_ms": 400,
+        "median_first_post_entry_state_delay_s": null,
+        "median_holding_s": null,
+        "mean_mfe_pct": null,
+        "mean_mae_pct": null,
+        "mean_time_to_peak_s": null,
+        "exit_reasons": {}
+      },
+      "phase7_gates": {
+        "checks": {
+          "min_30_closed": false,
+          "expectancy_positive": false,
+          "profit_factor_ge_1_20": false,
+          "drawdown_le_35pct_of_deployed": false,
+          "unmeasured_le_10pct": false
+        },
+        "passed": false,
+        "drawdown_pct_of_deployed": null,
+        "unvalidated_n_closed_lt_30": true,
+        "verdict": "UNVALIDATED"
+      },
+      "phase5_costs_no_network": {
+        "expectancy_pct": null,
+        "expectancy_sol": null,
+        "profit_factor": null,
+        "net_pnl_sol": 0,
+        "win_rate_closed": null,
+        "n_closed": 0
+      }
+    },
+    "stored_eligible_n": 0,
+    "note": "UNVALIDATED if n_closed < 30 (pre-registered rule)"
+  },
+  "leak_self_test": {
+    "n_sampled": 25,
+    "passed": true,
+    "diffs": []
+  },
+  "snapshot": {
+    "db_copy": "~/workspace/pumpfun-phases/phase8-work/p8_copy.db",
+    "snapshot_time_utc": "2026-11-26 19:59:49 UTC",
+    "method": "sqlite3 online backup API from live data/pumpfun.db (read-only source)",
+    "copy_row_counts": {
+      "tokens": 2129,
+      "token_events": 2197,
+      "feature_snapshots": 90183,
+      "market_state_snapshots": 12801,
+      "paper_trades": 109
+    },
+    "preregistration": "backtesting/PHASE8_PREREGISTRATION.md (written 2026-11-26 20:01 UTC, before any experiment ran)"
+  }
+}
