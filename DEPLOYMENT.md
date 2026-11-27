@@ -78,7 +78,7 @@ npx wrangler d1 migrations apply pf-term-db --remote
 
 Wrangler auth on this machine: pass the Cloudflare credential surrogate
 as `CLOUDFLARE_API_TOKEN` plus
-`CLOUDFLARE_ACCOUNT_ID=58f19c8f9d2ee737189eafa2fd52bbde` in the
+`CLOUDFLARE_ACCOUNT_ID=<your-cloudflare-account-id>` in the
 environment of the `npx wrangler` subprocess (see the custom Cloudflare
 connector helper). Never commit or log the token.
 
