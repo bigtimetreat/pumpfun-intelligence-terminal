@@ -34,6 +34,7 @@ providers:
       slot_information: "yes — notifications and getTransaction carry slot; getTransaction carries blockTime (chain timestamp)"
       raw_transaction_available: true
       trade_events: "logsSubscribe delivers log notifications for EVERY pump.fun program invocation (including buys/sells) but names no mint/trader; attribution needs one getTransaction per trade — not sustainable at firehose volume on this endpoint"
+      curve_state_stream: "accountSubscribe on bonding-curve accounts (ingestion/curve_stream.py, data-pipeline programme 2026-11-26): the account IS the curve state and is pushed on every trade — exact reserves, processed commitment, per-mint slot ordering; primary real-time state source for open positions + fresh launches (cap 150 subscriptions), DexScreener poll remains the fallback"
       historical_data: "getSignaturesForAddress + getTransaction backfill, rate-limited"
       reconnection: "client-side: run_with_reconnect with backoff + jitter (cap 60s); 60s HTTP getHealth probe loop"
       data_class: "CONFIRMED when a transaction is fetched and decoded; OBSERVED for log-only stubs"

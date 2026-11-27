@@ -507,10 +507,15 @@ def test_scheduled_exit_evaluation(tmp_path):
         s.close()
     assert trader.executor.open_position("launch_sniper", mint) is not None
 
-    # Aged past the 3h horizon: the same sweep fires the time exit even
-    # though no fresh observation ever arrived.
+    # Aged 4h: the same sweep fires an exit even though no fresh
+    # observation ever arrived. (Dynamic exits, DYNAMIC_EXIT_DESIGN.md
+    # §1: the live stack is now the dynamic variant, whose stagnation
+    # rule — no new peak for 45 min at < +2% gain — is what closes a
+    # dead aged position; peak_at ages with opened_at, as the §3
+    # restore fallback sets it for a flat position.)
     pos = trader.executor.open_position("launch_sniper", mint)
     pos.opened_at = now - timedelta(hours=4)
+    pos.peak_at = now - timedelta(hours=4)
     trader._sweep_time_exits()
     assert trader.executor.open_position("launch_sniper", mint) is None
     s = sf()

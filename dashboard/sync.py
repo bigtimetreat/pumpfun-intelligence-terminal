@@ -343,6 +343,111 @@ def _data_quality_section(db, providers) -> dict:
     return section
 
 
+def _iso_or_none(dt):
+    """ISO-8601 UTC, mirroring backend.api.dashboard._iso (naive = UTC)."""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc).isoformat()
+
+
+# Cap on the winning-trades list shipped in each snapshot; headline
+# totals are always computed over ALL wins, never just the listed ones.
+WINNING_TRADES_LIST_LIMIT = 25
+
+
+def _winning_trades_section(db) -> dict:
+    """Winning (locked-in) paper trades for the dashboard showcase.
+
+    Win definition is the project's single one: a CLOSED PaperTrade row
+    (status != "OPEN") with net_pnl_sol > 0 — the same counting as
+    _variant_breakdown() and command_center's _pnl_stats, so this
+    section's total_wins always agrees with the Command Center card.
+
+    Peak gain is joined from paper_positions (the position that opened
+    the trade: same mint/strategy/variant/opened_at; fallback: same
+    mint/strategy/variant, closest closed_at). A win whose peak cannot
+    be found reports peak_gain_pct = None — rendered NOT MEASURED by
+    the frontend, never estimated. The section also carries the full
+    closed-trade context (total closed, overall net P&L) so the panel
+    can state the whole record next to the wins.
+    """
+    from backend.database.schema import PaperPosition, PaperTrade, Token
+
+    closed = db.query(PaperTrade).filter(PaperTrade.status != "OPEN").all()
+    overall_net = round(sum(t.net_pnl_sol or 0.0 for t in closed), 6)
+    wins = [t for t in closed if (t.net_pnl_sol or 0.0) > 0]
+    wins.sort(key=lambda t: (-(t.net_pnl_sol or 0.0), t.id))
+
+    def _peak_gain_pct(trade):
+        if not trade.entry_price:
+            return None
+        pos = (db.query(PaperPosition)
+               .filter(PaperPosition.mint == trade.mint,
+                       PaperPosition.strategy == trade.strategy,
+                       PaperPosition.variant == trade.variant,
+                       PaperPosition.opened_at == trade.opened_at)
+               .first())
+        if pos is None or not pos.peak_price:
+            cands = (db.query(PaperPosition)
+                     .filter(PaperPosition.mint == trade.mint,
+                             PaperPosition.strategy == trade.strategy,
+                             PaperPosition.variant == trade.variant,
+                             PaperPosition.peak_price.isnot(None)).all())
+            if not cands:
+                return None
+            if trade.closed_at is not None:
+                cands.sort(key=lambda p: (
+                    abs((p.closed_at - trade.closed_at).total_seconds())
+                    if p.closed_at is not None else float("inf")))
+            pos = cands[0]
+            if not pos.peak_price:
+                return None
+        return round((pos.peak_price / trade.entry_price - 1.0) * 100.0, 2)
+
+    def _row(trade):
+        token = db.query(Token).filter(Token.mint == trade.mint).first()
+        exit_gain = None
+        if trade.entry_price and trade.exit_price:
+            exit_gain = round(
+                (trade.exit_price / trade.entry_price - 1.0) * 100.0, 2)
+        hold = None
+        if trade.opened_at is not None and trade.closed_at is not None:
+            hold = (trade.closed_at - trade.opened_at).total_seconds()
+        return {
+            "mint": trade.mint,
+            "name": token.name if token else None,
+            "symbol": token.symbol if token else None,
+            "strategy": trade.strategy,
+            "variant": trade.variant,
+            "net_pnl_sol": round(trade.net_pnl_sol or 0.0, 6),
+            "entry_price": trade.entry_price,
+            "exit_price": trade.exit_price,
+            "peak_gain_pct": _peak_gain_pct(trade),
+            "exit_gain_pct": exit_gain,
+            "hold_seconds": hold,
+            "opened_at": _iso_or_none(trade.opened_at),
+            "closed_at": _iso_or_none(trade.closed_at),
+        }
+
+    rows = [_row(t) for t in wins]
+    measured = [r for r in rows if r["peak_gain_pct"] is not None]
+    best = (max(measured, key=lambda r: (r["peak_gain_pct"], r["net_pnl_sol"]))
+            if measured else None)
+    return {
+        "as_of": datetime.now(timezone.utc).isoformat(),
+        "total_wins": int(len(wins)),
+        "total_banked_sol": round(sum(t.net_pnl_sol or 0.0 for t in wins), 6),
+        "closed_trades_total": int(len(closed)),
+        "overall_net_pnl_sol": overall_net,
+        "list_limit": WINNING_TRADES_LIST_LIMIT,
+        "trades_listed": int(min(len(rows), WINNING_TRADES_LIST_LIMIT)),
+        "best_capture": best,
+        "trades": rows[:WINNING_TRADES_LIST_LIMIT],
+    }
+
+
 def _alerts_section(db) -> dict:
     # check_alerts is documented read-only ("no side effects"); the
     # writing path is emit_alerts(), which is deliberately NOT called.
@@ -423,6 +528,10 @@ def build_snapshot(db=None) -> dict:
             "experiment_results": _experiment_results_section(),
             "data_quality": _data_quality_section(db, providers_once),
             "alerts": _alerts_section(db),
+            # Winning-trades showcase (owner-directed 2026-11-27):
+            # closed trades with net_pnl_sol > 0, computed live from
+            # the DB on every push — never hard-coded figures.
+            "winning_trades": _winning_trades_section(db),
         }
     finally:
         if own:

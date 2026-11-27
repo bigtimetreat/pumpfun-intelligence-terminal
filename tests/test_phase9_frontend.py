@@ -11,7 +11,8 @@ Covers, against the real deployed app.js executed under node:
   UNVALIDATED / FAILING / NO ACTIVE ALERTS);
 - the round-4 unreachable behaviour is intact (no static fallback,
   no snapshot.json reference anywhere in the frontend);
-- cache-bust bumped to r5.
+- cache-bust bumped to r5 (Phase 9); r6 on 2026-11-27 for the Winning
+  Trades panel — the pin test below was updated with the bump.
 """
 from __future__ import annotations
 
@@ -240,11 +241,14 @@ def test_stale_banner_and_as_of_present():
     assert 'id="stale-banner"' in html
 
 
-def test_assets_cache_busted_r5():
+def test_assets_cache_busted_r6():
+    # r5 in Phase 9 (2026-11-26); bumped to r6 on 2026-11-27 for the
+    # Winning Trades panel (owner-directed showcase) so browsers fetch
+    # the new app.js instead of the cached r5 build.
     with open(FRONTEND + "/index.html") as f:
         html = f.read()
-    assert "app.js?v=r5-20261126" in html
-    assert "styles.css?v=r5-20261126" in html
+    assert "app.js?v=r6-20261127" in html
+    assert "styles.css?v=r6-20261127" in html
 
 
 def test_new_views_registered_and_per_view_error_isolation():

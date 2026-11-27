@@ -155,10 +155,15 @@ def test_runner_processes_scripted_sequence(tmp_path, monkeypatch):
 
 
 def test_time_exit_sweep_closes_aged_position_with_stale_mark(tmp_path):
-    """Round-3 regression: the 3h time exit must fire on schedule even
-    when NO fresh observation ever arrives for the mint. The scheduled
-    sweep evaluates aged positions against the best available state and
-    the trade journal records the mark's staleness."""
+    """Round-3 regression: a scheduled time-based exit must fire on
+    schedule even when NO fresh observation ever arrives for the mint.
+    The scheduled sweep evaluates aged positions against the best
+    available state and the trade journal records the mark's
+    staleness. (Dynamic exits, DYNAMIC_EXIT_DESIGN.md §1: the live
+    stack is now the dynamic variant, so the closing rule for a dead
+    aged position is dynamic_stagnation, not the old 3h time_exit;
+    peak_at ages with opened_at, as the §3 restore fallback sets it
+    for a flat position.)"""
     import json
     from datetime import timedelta
 
@@ -187,9 +192,10 @@ def test_time_exit_sweep_closes_aged_position_with_stale_mark(tmp_path):
     trader._sweep_time_exits()
     assert trader.executor.open_position("launch_sniper", mint) is not None
 
-    # Age it past the 3h horizon. No observation ever lands for the mint
+    # Age it 4h. No observation ever lands for the mint
     # (last_observation_at is None), so the mark is stale by definition.
     pos.opened_at = now - timedelta(hours=4)
+    pos.peak_at = now - timedelta(hours=4)
     trader._sweep_time_exits()
     assert trader.executor.open_position("launch_sniper", mint) is None
 
@@ -201,7 +207,7 @@ def test_time_exit_sweep_closes_aged_position_with_stale_mark(tmp_path):
                    .filter_by(trade_id=trade.id).first())
         assert journal is not None
         notes = json.loads(journal.outcome_notes)
-        assert notes["exit_rule"] == "time_exit"
+        assert notes["exit_rule"] == "dynamic_stagnation"
         assert notes["exit_trigger"] == "scheduled_time_exit_check"
         assert notes["mark_stale"] is True
         assert notes["last_observation_at"] is None

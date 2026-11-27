@@ -384,9 +384,29 @@ def test_execution_status_reflects_actual_config(session):
 
 
 def test_exit_params_from_limits_yaml():
+    # Dynamic exits (DYNAMIC_EXIT_DESIGN.md §3): the YAML now also
+    # carries exit_variant + the dynamic_exit block, so the translated
+    # params include them (previously this asserted exactly the three
+    # pre-dynamic keys). With the new keys absent, translation is
+    # byte-for-byte the old behaviour — see tests/test_dynamic_exits.py.
+    # The dynamic values below are the FROZEN configuration selected
+    # by the design §2 freeze rule (dynamic_arm10_gb20_lower, frozen
+    # 2026-11-27; DYNAMIC_EXIT_RESULTS.md), not the design centre.
     params = exit_params_from_limits(load_limits())
-    assert params == {"stop_loss_pct": -25.0, "trailing_stop_pct": 40.0,
-                      "time_exit_hours": 3.0}
+    assert params == {
+        "stop_loss_pct": -25.0, "trailing_stop_pct": 40.0,
+        "time_exit_hours": 3.0,
+        "variant": "dynamic",
+        "arm_pct": 10.0, "trail_giveback_points": 20.0,
+        "breakeven_lock_pct": 3.5,
+        "tp_ladder": ((10.0, 40.0), (60.0, 25.0), (180.0, 15.0),
+                      (None, 10.0)),
+        "harvest_fraction": 0.5, "spike_min_gain_pct": 15.0,
+        "spike_collapse_dd_pct": 12.0, "spike_window_seconds": 180.0,
+        "stagnation_minutes": 45.0, "stagnation_max_gain_pct": 2.0,
+        "max_hold_hours": 6.0,
+    }
     mgr = ExitManager(**params)
     assert mgr.stop_loss_pct == -25.0 and mgr.trailing_stop_pct == 40.0
     assert mgr.time_exit_hours == 3.0
+    assert mgr.variant == "dynamic"

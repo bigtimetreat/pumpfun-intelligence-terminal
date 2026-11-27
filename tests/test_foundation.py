@@ -25,6 +25,10 @@ EXPECTED_TABLES = {
     # reconstructed market states here so the dashboard can price open
     # positions with the same simulator math as the executor.
     "market_state_snapshots",
+    # Extension beyond Part 18 (2026-11-26, data-pipeline programme):
+    # raw real-time bonding-curve updates from the Solana websocket
+    # accountSubscribe stream (ingestion/curve_stream.py).
+    "curve_state_updates",
 }
 
 

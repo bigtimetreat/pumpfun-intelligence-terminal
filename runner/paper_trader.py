@@ -76,6 +76,7 @@ from execution.fill_engine import Order
 from execution.paper_executor import (
     LEGACY_VARIANT, VARIANT_STRATEGIES, PaperExecutor, PositionState,
 )
+from ingestion.curve_stream import CurveStream
 from ingestion.historical_collector import HistoricalCollector
 from ingestion.provider_manager import (
     ProviderManager, backoff_delay, build_session_factory, env_proxy_url,
@@ -181,6 +182,7 @@ class PaperTrader:
         enable_dexscreener: bool = True,
         solana_only: bool = False,
         ingestion_factory: Optional[Callable] = None,
+        enable_curve_stream: bool = True,
         dexscreener_interval: float = 60.0,
         pumpswap_interval: float = 120.0,
         poll_interval: float = 1.0,
@@ -198,6 +200,7 @@ class PaperTrader:
         self.session_factory = session_factory or build_session_factory(db_path)
         self.manager = ProviderManager(session_factory=self.session_factory)
         self.enable_ingestion = enable_ingestion
+        self.enable_curve_stream = enable_curve_stream
         self.enable_dexscreener = enable_dexscreener
         self.solana_only = solana_only
         self.ingestion_factory = ingestion_factory
@@ -255,6 +258,15 @@ class PaperTrader:
 
         self.stop_event = asyncio.Event()
         self._pumpfun: Optional[PumpFunListener] = None
+        # Data-pipeline programme: real-time bonding-curve stream
+        # (ingestion/curve_stream.py). _curve_keys maps mint ->
+        # (bonding_curve_account, first_registered_at, is_mayhem_mode);
+        # keys arrive in PumpPortal create payloads (90% of stored
+        # creates carry one). The mayhem flag selects the stream's
+        # plausibility envelope for the mint (mayhem curves can
+        # legitimately drain virtual SOL toward zero).
+        self._curve_stream: Optional[CurveStream] = None
+        self._curve_keys: dict[str, tuple[str, datetime, bool]] = {}
 
         # Watchlist bookkeeping (in-memory; DB checks make restarts safe).
         self._processed_tokens: set[str] = set()
@@ -282,6 +294,7 @@ class PaperTrader:
         self._last_exit_sweep = 0.0
         self.stats = {
             "tokens_processed": 0, "observations_processed": 0,
+            "curve_updates_processed": 0,
             "migrations_processed": 0, "decisions_handled": 0,
             "buys_filled": 0, "buys_rejected": 0, "exits_filled": 0,
             "errors": 0, "sync_pushes_ok": 0, "sync_pushes_failed": 0,
@@ -326,8 +339,32 @@ class PaperTrader:
                 "time_exit_hours": self.exit_manager.time_exit_hours,
                 "config_source": ("config/risk_limits.yaml via "
                                   "exit_params_from_limits (F-15)"),
+                # Dynamic-exit parameters (DYNAMIC_EXIT_DESIGN.md §3):
+                # present only when the dynamic variant is active.
+                **({"dynamic": {
+                    "arm_pct": self.exit_manager.arm_pct,
+                    "trail_giveback_points":
+                        self.exit_manager.trail_giveback_points,
+                    "breakeven_lock_pct": self.exit_manager.breakeven_lock_pct,
+                    "tp_ladder": [[ceiling, gain] for ceiling, gain
+                                  in self.exit_manager.tp_ladder],
+                    "harvest_fraction": self.exit_manager.harvest_fraction,
+                    "spike_min_gain_pct": self.exit_manager.spike_min_gain_pct,
+                    "spike_collapse_dd_pct":
+                        self.exit_manager.spike_collapse_dd_pct,
+                    "spike_window_seconds":
+                        self.exit_manager.spike_window_seconds,
+                    "stagnation_minutes": self.exit_manager.stagnation_minutes,
+                    "stagnation_max_gain_pct":
+                        self.exit_manager.stagnation_max_gain_pct,
+                    "max_hold_hours": self.exit_manager.max_hold_hours,
+                }} if self.exit_manager.variant == "dynamic" else {}),
             },
             "portfolios": portfolios,
+            "curve_stream": (
+                self._curve_stream.stats_snapshot()
+                if self._curve_stream is not None
+                else {"enabled": False}),
             "exit_stale_positions": [
                 {"portfolio": key, "mint": mint, **info}
                 for (key, mint), info in sorted(self._exit_stale.items())
@@ -517,6 +554,19 @@ class PaperTrader:
                 poll_interval_seconds=self.dexscreener_interval)
             tasks.append(self._spawn_supervised(
                 "historical_collector", lambda: collector.run(stop_event)))
+        if self.enable_curve_stream:
+            # Real-time bonding-curve state (data-pipeline programme):
+            # accountSubscribe over tracked curve accounts replaces
+            # the DexScreener poll as the primary state source for
+            # subscribed mints; the poller remains as fallback.
+            stream = CurveStream(
+                self.manager, self.session_factory,
+                on_update=self._on_curve_update,
+                desired_provider=self._curve_desired,
+                mayhem_provider=self._curve_mayhem)
+            self._curve_stream = stream
+            tasks.append(self._spawn_supervised(
+                "curve_stream", lambda: stream.run(stop_event)))
         # On-chain enrichment: writes the authority/holder snapshots the
         # auditor reads (without it every audit check stays UNKNOWN).
         from ingestion.enrichment_collector import EnrichmentCollector
@@ -566,6 +616,10 @@ class PaperTrader:
           peak = entry price, sold_half = False, basis =
           entry_price x quantity (entry network costs are not in the
           old rows) — and no values are invented beyond that rule.
+          Dynamic exits (DYNAMIC_EXIT_DESIGN.md §3) likewise read back
+          peak_at / dynamic_harvested: peak_at NULL -> opened_at when
+          the peak is at/below entry, else the restore time;
+          dynamic_harvested NULL -> False.
         * Realized accumulators (F-07): for a position that already
           sold a partial leg, realized proceeds are recomputed from
           its recorded sell fills and its original basis is remaining
@@ -620,6 +674,21 @@ class PaperTrader:
                               else entry_price)
                 sold_half = bool(row.sold_half_at_2x) \
                     if row.sold_half_at_2x is not None else False
+                # Dynamic exits (DYNAMIC_EXIT_DESIGN.md §3): peak_at /
+                # dynamic_harvested read back with the documented
+                # fallbacks — peak_at NULL -> opened_at if the peak is
+                # at/below entry else the restore time (the first
+                # evaluation that sees the peak); dynamic_harvested
+                # NULL -> False.
+                restored_peak_at = getattr(row, "peak_at", None)
+                if restored_peak_at is not None:
+                    peak_at = naive(restored_peak_at)
+                elif peak_price <= entry_price:
+                    peak_at = naive(row.opened_at)
+                else:
+                    peak_at = naive(utcnow())
+                harvested = bool(row.dynamic_harvested) \
+                    if getattr(row, "dynamic_harvested", None) is not None else False
                 # F-07: realized legs of an already-partially-sold lot.
                 lot = self.executor.lot_realized(
                     row.strategy, row.mint, row.opened_at, variant=variant)
@@ -641,6 +710,8 @@ class PaperTrader:
                     opened_at=naive(row.opened_at) or naive(utcnow()),
                     venue=venue, peak_price=peak_price,
                     sold_half_at_2x=sold_half,
+                    peak_at=peak_at,
+                    harvested=harvested,
                     db_position_id=row.id,
                     db_trade_id=trade.id if trade else None,
                     variant=variant,
@@ -660,6 +731,18 @@ class PaperTrader:
                     self.provider.apply_observation(
                         row.mint, latest_obs.mark_price,
                         naive(latest_obs.observed_at))
+                # Data-pipeline programme: a restored position's mint
+                # rejoins the real-time curve stream immediately — its
+                # bonding-curve key is in the stored CREATE payload.
+                create_event = (session.query(TokenEvent)
+                                .filter(TokenEvent.mint == row.mint,
+                                        TokenEvent.event_type == "CREATE")
+                                .order_by(TokenEvent.id).first())
+                if create_event is not None:
+                    payload = parse_payload(create_event.raw_payload) or {}
+                    self._register_curve_key(
+                        row.mint, payload.get("bondingCurveKey"),
+                        mayhem=bool(payload.get("is_mayhem_mode")))
                 restored += 1
             if restored:
                 log.info("restored %d open paper positions from DB", restored)
@@ -761,6 +844,9 @@ class PaperTrader:
 
             # 1) Seed reconstructed state from the create event.
             self.provider.seed_create(mint, payload)
+            self._register_curve_key(
+                mint, payload.get("bondingCurveKey"),
+                mayhem=bool(payload.get("is_mayhem_mode")))
             self._state_dirty.add(mint)
             if token.creator_wallet:
                 self._creators_dirty.add(token.creator_wallet)
@@ -1042,6 +1128,92 @@ class PaperTrader:
         self.stats["observations_processed"] += 1
         self._manage_exits(mint, when)
         self._evaluate_observation_strategies(mint, when)
+
+    # ------------------------------------------------------------------
+    # Real-time curve stream (data-pipeline programme)
+    # ------------------------------------------------------------------
+
+    def _register_curve_key(self, mint: str,
+                            bonding_curve_key: Optional[str],
+                            mayhem: bool = False) -> None:
+        """Record a mint's bonding-curve account for the stream.
+
+        Keys come from create payloads (PumpPortal carries
+        ``bondingCurveKey``; the Solana-fallback path generally does
+        not — those mints keep DexScreener coverage). First
+        registration wins: the account never changes for a mint.
+        """
+        if not mint or not bonding_curve_key:
+            return
+        if mint not in self._curve_keys:
+            self._curve_keys[mint] = (
+                bonding_curve_key, naive(utcnow()), bool(mayhem))
+
+    def _curve_mayhem(self) -> dict:
+        """{mint: is_mayhem_mode} for the stream's plausibility gate."""
+        return {mint: entry[2] for mint, entry in self._curve_keys.items()}
+
+    def _curve_desired(self) -> dict:
+        """The stream's desired subscription set, priority-ordered
+        (Phase 3 order applied to subscriptions): open positions
+        first (exit pricing), then sniper-pending fresh launches,
+        then other registered mints newest-first. The stream applies
+        its own cap. Stale registrations (not a position, not
+        pending, older than 2 h) are pruned here.
+        """
+        now = naive(utcnow())
+        open_mints = {mint for (_, mint) in self.executor.positions}
+        desired: dict[str, str] = {}
+        for mint in sorted(open_mints):
+            entry = self._curve_keys.get(mint)
+            if entry is not None:
+                desired[mint] = entry[0]
+        pending = sorted(
+            self._sniper_pending.items(),
+            key=lambda kv: kv[1], reverse=True)
+        for mint, _created in pending:
+            entry = self._curve_keys.get(mint)
+            if entry is not None and mint not in desired:
+                desired[mint] = entry[0]
+        others = sorted(
+            self._curve_keys.items(),
+            key=lambda kv: kv[1][1], reverse=True)
+        for mint, (account, _seen, _mayhem) in others:
+            if mint not in desired:
+                desired[mint] = account
+        # Prune: registrations with no live reason to exist age out.
+        cutoff = now - timedelta(hours=2)
+        for mint in list(self._curve_keys):
+            if mint in open_mints or mint in self._sniper_pending:
+                continue
+            if self._curve_keys[mint][1] < cutoff:
+                del self._curve_keys[mint]
+        return desired
+
+    def _on_curve_update(self, mint: str, state, slot,
+                         received_at: datetime, complete: bool) -> None:
+        """One applied curve-stream update: install the exact chain
+        state, then run the same downstream path as a fresh
+        observation — exit management immediately (unthrottled),
+        observation strategies under their existing throttle. The
+        update row itself is persisted by the stream (provenance).
+        """
+        when = naive(received_at) or naive(utcnow())
+        try:
+            if not self.provider.apply_chain_state(mint, state, when):
+                return
+            self._state_dirty.add(mint)
+            self.stats["curve_updates_processed"] += 1
+            if complete:
+                # The curve reports graduation: convert the tracked
+                # state to a pool (the PumpPortal migration event
+                # drives the same conversion through its own path).
+                self.provider.seed_graduated(mint)
+            self._manage_exits(mint, when)
+            self._evaluate_observation_strategies(mint, when)
+        except Exception:
+            self.stats["errors"] += 1
+            log.exception("curve update handling failed for %s", mint)
 
     def _evaluate_observation_strategies(self, mint: str, when: datetime,
                                          *, force: bool = False) -> None:
@@ -1348,6 +1520,7 @@ class PaperTrader:
                 exit_price = valuation["estimated_exit_price"]
                 mark_price = valuation["mark_price"]
                 peak_before = pos.peak_price
+                peak_at_before = getattr(pos, "peak_at", None)
                 # F-09: signals={} — no signal is fabricated. All three
                 # signal exits are DATA UNAVAILABLE live (no sell/trade
                 # events are stored) and are reported as such in
@@ -1355,8 +1528,10 @@ class PaperTrader:
                 # stay unreachable until an honest source exists.
                 decision = self.exit_manager.evaluate(pos, exit_price, when,
                                                       signals={})
-                if pos.peak_price != peak_before:
-                    # F-35: persist the new peak whenever it moves.
+                if pos.peak_price != peak_before \
+                        or getattr(pos, "peak_at", None) != peak_at_before:
+                    # F-35: persist the new peak (and its timestamp,
+                    # for the dynamic rules) whenever either moves.
                     self.executor.sync_position_bookkeeping(pos)
                 if decision.action == "NONE":
                     continue
@@ -1367,7 +1542,8 @@ class PaperTrader:
                 if result is not None and result.status in ("FILLED", "PARTIAL"):
                     self.stats["exits_filled"] += 1
                     # F-08: confirm step — only a filled partial exit
-                    # sets sold_half_at_2x (and persists it, F-35).
+                    # sets sold_half_at_2x / harvested (and persists
+                    # the changed flag, F-35).
                     self.executor.confirm_partial_exit(pos, decision, result)
                     log.info("paper EXIT %s %s rule=%s status=%s",
                              pos.portfolio_key, mint, decision.rule, result.status)

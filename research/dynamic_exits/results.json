@@ -1,0 +1,1404 @@
+{
+  "meta": {
+    "db_copy": "research/dynamic_exits/eval.db (read-only copy of data/pumpfun.db)",
+    "size_sol": 0.0472,
+    "network_per_leg_sol": 0.001505,
+    "curve_fee_rate_per_side": 0.0125,
+    "baseline_kwargs": {
+      "stop_loss_pct": -25.0,
+      "trailing_stop_pct": 40.0,
+      "time_exit_hours": 3.0
+    },
+    "quick_source": "backtesting/strategy_search.py EXIT_SPECS['QUICK'] kind='QUICK': TP at unit>=1.10*entry, else sell at first point >= entry+1800s, no SL",
+    "dd_convention": "phase8 summarise_ext via strategy_search block(): cumulative net SOL in close order; pct = max_dd_sol/(n_entries*SIZE)*100"
+  },
+  "stream_span": {
+    "rows": 7247,
+    "mints_total": 344,
+    "mints_ge5": 318,
+    "population": 318,
+    "first": "2026-11-26 22:57:49.138496",
+    "last": "2026-11-27 00:01:37.866152",
+    "validation_n": 190,
+    "holdout_n": 128
+  },
+  "stream": {
+    "validation": {
+      "baseline": {
+        "n_entries": 190,
+        "n_closed": 190,
+        "n_unmeasured": 0,
+        "expectancy_sol": -0.009122038595907146,
+        "expectancy_pct": -19.326352957430394,
+        "profit_factor": 0.023044093800695487,
+        "win_pct": 1.5789473684210527,
+        "median_hold_min": 8.61707105,
+        "unsellable_pct": 0.0,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 1.7331873332223582,
+        "max_drawdown_pct": 19.326352957430398,
+        "total_net_sol": -1.7331873332223575,
+        "mfe_capture_median": -1.324326208566923,
+        "mfe_capture_mean": -1.807964132997373,
+        "mfe_capture_n": 14,
+        "exit_reasons": {
+          "stop_loss": 30,
+          "end_of_data": 160
+        },
+        "per_rule": {
+          "end_of_data": {
+            "fires": 160,
+            "mean_net_pnl_sol": -0.00487389528160596
+          },
+          "stop_loss": {
+            "fires": 30,
+            "mean_net_pnl_sol": -0.0317788029388468
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      },
+      "quick": {
+        "n_entries": 190,
+        "n_closed": 190,
+        "n_unmeasured": 0,
+        "expectancy_sol": -0.008323585106659821,
+        "expectancy_pct": -17.634714209025045,
+        "profit_factor": 0.04247881167825943,
+        "win_pct": 4.2105263157894735,
+        "median_hold_min": 8.989280616666667,
+        "unsellable_pct": 0.0,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 1.597850542345698,
+        "max_drawdown_pct": 17.81724511982268,
+        "total_net_sol": -1.5814811702653662,
+        "mfe_capture_median": 0.29941578075133923,
+        "mfe_capture_mean": -0.9811447244064354,
+        "mfe_capture_n": 15,
+        "exit_reasons": {
+          "take_profit": 9,
+          "end_of_data": 165,
+          "time_exit": 16
+        },
+        "per_rule": {
+          "end_of_data": {
+            "fires": 165,
+            "mean_net_pnl_sol": -0.009049271720063737
+          },
+          "take_profit": {
+            "fires": 9,
+            "mean_net_pnl_sol": 0.007110237997578674
+          },
+          "time_exit": {
+            "fires": 16,
+            "mean_net_pnl_sol": -0.009521467402066098
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      },
+      "dynamic_grid": {
+        "dynamic_arm10_gb8_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008790011297105629,
+          "expectancy_pct": -18.622905290478027,
+          "profit_factor": 0.027963087073640383,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6787223317841078,
+          "max_drawdown_pct": 18.719026893221542,
+          "total_net_sol": -1.6701021464500694,
+          "mfe_capture_median": -0.8223999150551712,
+          "mfe_capture_mean": -1.5677678086009028,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 148,
+            "dynamic_stagnation": 10,
+            "dynamic_trailing_stop": 2,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "dynamic_trailing_stop": {
+              "fires": 2,
+              "mean_net_pnl_sol": -0.0055450335554584765
+            },
+            "end_of_data": {
+              "fires": 148,
+              "mean_net_pnl_sol": -0.004840533247128841
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm10_gb12_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008790011297105629,
+          "expectancy_pct": -18.622905290478027,
+          "profit_factor": 0.027963087073640383,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6787223317841078,
+          "max_drawdown_pct": 18.719026893221542,
+          "total_net_sol": -1.6701021464500694,
+          "mfe_capture_median": -0.8223999150551712,
+          "mfe_capture_mean": -1.5677678086009028,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 148,
+            "dynamic_stagnation": 10,
+            "dynamic_trailing_stop": 2,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "dynamic_trailing_stop": {
+              "fires": 2,
+              "mean_net_pnl_sol": -0.0055450335554584765
+            },
+            "end_of_data": {
+              "fires": 148,
+              "mean_net_pnl_sol": -0.004840533247128841
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm10_gb20_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008790011297105629,
+          "expectancy_pct": -18.622905290478027,
+          "profit_factor": 0.027963087073640383,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6787223317841078,
+          "max_drawdown_pct": 18.719026893221542,
+          "total_net_sol": -1.6701021464500694,
+          "mfe_capture_median": -0.8223999150551712,
+          "mfe_capture_mean": -1.5677678086009028,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 148,
+            "dynamic_stagnation": 10,
+            "dynamic_trailing_stop": 2,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "dynamic_trailing_stop": {
+              "fires": 2,
+              "mean_net_pnl_sol": -0.0055450335554584765
+            },
+            "end_of_data": {
+              "fires": 148,
+              "mean_net_pnl_sol": -0.004840533247128841
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm15_gb8_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm15_gb12_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm15_gb20_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm20_gb8_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm20_gb12_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm20_gb20_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm25_gb8_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm25_gb12_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm25_gb20_centre": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008818815390154148,
+          "expectancy_pct": -18.683930911343534,
+          "profit_factor": 0.027874299641911626,
+          "win_pct": 2.1052631578947367,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6841951094633263,
+          "max_drawdown_pct": 18.780052514087046,
+          "total_net_sol": -1.675574924129288,
+          "mfe_capture_median": -0.9051007133213127,
+          "mfe_capture_mean": -1.6309526196639503,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_spike_collapse": 2,
+            "end_of_data": 150,
+            "dynamic_stagnation": 10,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.0009341078761433206
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "end_of_data": {
+              "fires": 150,
+              "mean_net_pnl_sol": -0.00488641176910136
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        },
+        "dynamic_arm10_gb20_lower": {
+          "n_entries": 190,
+          "n_closed": 190,
+          "n_unmeasured": 0,
+          "expectancy_sol": -0.008695365700875387,
+          "expectancy_pct": -18.422384959481754,
+          "profit_factor": 0.034635714086375495,
+          "win_pct": 2.631578947368421,
+          "median_hold_min": 8.61707105,
+          "unsellable_pct": 0.0,
+          "n_unsellable": 0,
+          "max_drawdown_sol": 1.6680848418273109,
+          "max_drawdown_pct": 18.60041081430989,
+          "total_net_sol": -1.6521194831663237,
+          "mfe_capture_median": -0.8223999150551712,
+          "mfe_capture_mean": -1.5121939422001296,
+          "mfe_capture_n": 14,
+          "exit_reasons": {
+            "dynamic_take_profit": 2,
+            "end_of_data": 147,
+            "dynamic_stagnation": 10,
+            "dynamic_spike_collapse": 1,
+            "dynamic_trailing_stop": 2,
+            "dynamic_stop_loss": 28
+          },
+          "per_rule": {
+            "dynamic_spike_collapse": {
+              "fires": 1,
+              "mean_net_pnl_sol": 0.00532597126290462
+            },
+            "dynamic_stagnation": {
+              "fires": 10,
+              "mean_net_pnl_sol": -0.004831879132539849
+            },
+            "dynamic_stop_loss": {
+              "fires": 28,
+              "mean_net_pnl_sol": -0.032005806542534716
+            },
+            "dynamic_take_profit": {
+              "fires": 2,
+              "mean_net_pnl_sol": 0.01695457419889799
+            },
+            "dynamic_trailing_stop": {
+              "fires": 2,
+              "mean_net_pnl_sol": -0.0055450335554584765
+            },
+            "end_of_data": {
+              "fires": 147,
+              "mean_net_pnl_sol": -0.005005327627209094
+            }
+          },
+          "gates": {
+            "checks": {
+              "min_30_closed": true,
+              "expectancy_positive": false,
+              "profit_factor_ge_1_20": false,
+              "drawdown_le_35pct": true,
+              "unsellable_le_10pct": true
+            },
+            "passed": false,
+            "verdict": "FAIL"
+          }
+        }
+      }
+    },
+    "holdout": {
+      "baseline": {
+        "n_entries": 128,
+        "n_closed": 128,
+        "n_unmeasured": 0,
+        "expectancy_sol": -0.009294237835734995,
+        "expectancy_pct": -19.691181855370754,
+        "profit_factor": 0.14209282413546764,
+        "win_pct": 3.90625,
+        "median_hold_min": 45.92555423333333,
+        "unsellable_pct": 0.0,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 1.1896624429740805,
+        "max_drawdown_pct": 19.691181855370772,
+        "total_net_sol": -1.1896624429740794,
+        "mfe_capture_median": -0.5724987109669484,
+        "mfe_capture_mean": -2.567639034361991,
+        "mfe_capture_n": 18,
+        "exit_reasons": {
+          "stop_loss": 26,
+          "end_of_data": 102
+        },
+        "per_rule": {
+          "end_of_data": {
+            "fires": 102,
+            "mean_net_pnl_sol": -0.0037098763946072904
+          },
+          "stop_loss": {
+            "fires": 26,
+            "mean_net_pnl_sol": -0.03120211733554368
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      },
+      "quick": {
+        "n_entries": 128,
+        "n_closed": 128,
+        "n_unmeasured": 0,
+        "expectancy_sol": -0.008367266299325726,
+        "expectancy_pct": -17.727259108740945,
+        "profit_factor": 0.15162553089249478,
+        "win_pct": 8.59375,
+        "median_hold_min": 30.567267491666666,
+        "unsellable_pct": 0.0,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 1.2568116801949931,
+        "max_drawdown_pct": 20.80262977017666,
+        "total_net_sol": -1.0710100863136929,
+        "mfe_capture_median": 0.4360288346294289,
+        "mfe_capture_mean": -1.9229179816215347,
+        "mfe_capture_n": 18,
+        "exit_reasons": {
+          "time_exit": 117,
+          "take_profit": 11
+        },
+        "per_rule": {
+          "take_profit": {
+            "fires": 11,
+            "mean_net_pnl_sol": 0.01740145728329444
+          },
+          "time_exit": {
+            "fires": 117,
+            "mean_net_pnl_sol": -0.010789966807093434
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      },
+      "dynamic_frozen": {
+        "n_entries": 128,
+        "n_closed": 128,
+        "n_unmeasured": 0,
+        "expectancy_sol": -0.008705300565519627,
+        "expectancy_pct": -18.443433401524633,
+        "profit_factor": 0.16485674877636355,
+        "win_pct": 6.25,
+        "median_hold_min": 44.9583696,
+        "unsellable_pct": 0.0,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 1.114278472386513,
+        "max_drawdown_pct": 18.443433401524644,
+        "total_net_sol": -1.1142784723865122,
+        "mfe_capture_median": -0.6321156278465621,
+        "mfe_capture_mean": -2.5506827059629744,
+        "mfe_capture_n": 17,
+        "exit_reasons": {
+          "dynamic_stop_loss": 23,
+          "dynamic_take_profit": 6,
+          "dynamic_stagnation": 61,
+          "dynamic_spike_collapse": 2,
+          "end_of_data": 36
+        },
+        "per_rule": {
+          "dynamic_spike_collapse": {
+            "fires": 2,
+            "mean_net_pnl_sol": 0.02222340851093066
+          },
+          "dynamic_stagnation": {
+            "fires": 61,
+            "mean_net_pnl_sol": -0.00591870037279481
+          },
+          "dynamic_stop_loss": {
+            "fires": 23,
+            "mean_net_pnl_sol": -0.03282138577012684
+          },
+          "dynamic_take_profit": {
+            "fires": 6,
+            "mean_net_pnl_sol": 0.029251841265992867
+          },
+          "end_of_data": {
+            "fires": 36,
+            "mean_net_pnl_sol": -0.006063992820859172
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      }
+    }
+  },
+  "snapshot_population": {
+    "n_launches": 1808,
+    "validation_n": 1084,
+    "test_n": 724
+  },
+  "snapshot": {
+    "validation": {
+      "baseline": {
+        "n_entries": 1084,
+        "n_closed": 1037,
+        "n_unmeasured": 47,
+        "expectancy_sol": 0.00021259656674352655,
+        "expectancy_pct": 0.4504164549650986,
+        "profit_factor": 1.021364735326014,
+        "win_pct": 2.4108003857280615,
+        "median_hold_min": 121.11666666666666,
+        "unsellable_pct": 4.3357933579335795,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 6.7892971665569535,
+        "max_drawdown_pct": 13.269468788223454,
+        "total_net_sol": 0.2304546783499828,
+        "mfe_capture_median": -0.14207075088004603,
+        "mfe_capture_mean": -0.4834445089685308,
+        "mfe_capture_n": 59,
+        "exit_reasons": {
+          "end_of_data": 557,
+          "stop_loss": 130,
+          "unmeasured_no_post_entry_state": 47,
+          "time_exit": 341,
+          "trailing_stop_after_2x": 9
+        },
+        "per_rule": {
+          "end_of_data": {
+            "fires": 557,
+            "mean_net_pnl_sol": 0.013045108021830313
+          },
+          "stop_loss": {
+            "fires": 130,
+            "mean_net_pnl_sol": -0.03471451717096722
+          },
+          "time_exit": {
+            "fires": 341,
+            "mean_net_pnl_sol": -0.004366568666241173
+          },
+          "trailing_stop_after_2x": {
+            "fires": 9,
+            "mean_net_pnl_sol": 0.1394835175116085
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": true,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      },
+      "quick": {
+        "n_entries": 1084,
+        "n_closed": 1037,
+        "n_unmeasured": 47,
+        "expectancy_sol": 0.0040939945010455905,
+        "expectancy_pct": 8.673717163232183,
+        "profit_factor": 1.586327761175729,
+        "win_pct": 4.918032786885246,
+        "median_hold_min": 49.85,
+        "unsellable_pct": 4.3357933579335795,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 2.9512701649517874,
+        "max_drawdown_pct": 5.768165154465155,
+        "total_net_sol": 4.43789003913342,
+        "mfe_capture_median": 0.7473813059563983,
+        "mfe_capture_mean": 0.02184527114854464,
+        "mfe_capture_n": 67,
+        "exit_reasons": {
+          "time_exit": 822,
+          "end_of_data": 166,
+          "take_profit": 49,
+          "unmeasured_no_post_entry_state": 47
+        },
+        "per_rule": {
+          "end_of_data": {
+            "fires": 166,
+            "mean_net_pnl_sol": -0.009527163968218549
+          },
+          "take_profit": {
+            "fires": 49,
+            "mean_net_pnl_sol": 0.24497006201365285
+          },
+          "time_exit": {
+            "fires": 822,
+            "mean_net_pnl_sol": -0.004495132336753392
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": true,
+            "profit_factor_ge_1_20": true,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": true,
+          "verdict": "PASS"
+        }
+      },
+      "dynamic_frozen": {
+        "n_entries": 1084,
+        "n_closed": 1037,
+        "n_unmeasured": 47,
+        "expectancy_sol": 0.0014403525978701338,
+        "expectancy_pct": 3.0515944870129954,
+        "profit_factor": 1.1451119282853042,
+        "win_pct": 2.9893924783027965,
+        "median_hold_min": 50.016666666666666,
+        "unsellable_pct": 4.3357933579335795,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 5.4417523665059875,
+        "max_drawdown_pct": 10.635734658409664,
+        "total_net_sol": 1.5613422160912251,
+        "mfe_capture_median": 0.0883401793821663,
+        "mfe_capture_mean": -0.3766124649800307,
+        "mfe_capture_n": 59,
+        "exit_reasons": {
+          "dynamic_stagnation": 693,
+          "dynamic_stop_loss": 130,
+          "end_of_data": 184,
+          "dynamic_trailing_stop": 10,
+          "unmeasured_no_post_entry_state": 47,
+          "dynamic_take_profit": 14,
+          "dynamic_spike_collapse": 6
+        },
+        "per_rule": {
+          "dynamic_spike_collapse": {
+            "fires": 6,
+            "mean_net_pnl_sol": 0.007251744562253372
+          },
+          "dynamic_stagnation": {
+            "fires": 693,
+            "mean_net_pnl_sol": -0.0043682824800716355
+          },
+          "dynamic_stop_loss": {
+            "fires": 130,
+            "mean_net_pnl_sol": -0.03471451717096722
+          },
+          "dynamic_take_profit": {
+            "fires": 14,
+            "mean_net_pnl_sol": 0.8447201278458071
+          },
+          "dynamic_trailing_stop": {
+            "fires": 10,
+            "mean_net_pnl_sol": 0.008196575737354696
+          },
+          "end_of_data": {
+            "fires": 184,
+            "mean_net_pnl_sol": -0.003048770693379127
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": true,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      }
+    },
+    "test": {
+      "baseline": {
+        "n_entries": 724,
+        "n_closed": 656,
+        "n_unmeasured": 68,
+        "expectancy_sol": -0.009184316439298873,
+        "expectancy_pct": -19.458297540887443,
+        "profit_factor": 0.11532568599094623,
+        "win_pct": 1.676829268292683,
+        "median_hold_min": 24.608333333333334,
+        "unsellable_pct": 9.392265193370166,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 6.649445102052393,
+        "max_drawdown_pct": 19.458297540887468,
+        "total_net_sol": -6.649445102052384,
+        "mfe_capture_median": -0.13221920329752107,
+        "mfe_capture_mean": -0.2124856318225841,
+        "mfe_capture_n": 28,
+        "exit_reasons": {
+          "end_of_data": 604,
+          "stop_loss": 48,
+          "trailing_stop_after_2x": 4,
+          "unmeasured_no_post_entry_state": 68
+        },
+        "per_rule": {
+          "end_of_data": {
+            "fires": 604,
+            "mean_net_pnl_sol": -0.0031855977362075538
+          },
+          "stop_loss": {
+            "fires": 48,
+            "mean_net_pnl_sol": -0.03202198510257273
+          },
+          "trailing_stop_after_2x": {
+            "fires": 4,
+            "mean_net_pnl_sol": 0.03091280388511729
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      },
+      "quick": {
+        "n_entries": 724,
+        "n_closed": 656,
+        "n_unmeasured": 68,
+        "expectancy_sol": -0.006923844134530075,
+        "expectancy_pct": -14.6691613019705,
+        "profit_factor": 0.2098215108796224,
+        "win_pct": 3.6585365853658534,
+        "median_hold_min": 25.625,
+        "unsellable_pct": 9.392265193370166,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 5.223486112429956,
+        "max_drawdown_pct": 15.285508101267546,
+        "total_net_sol": -5.012863153399774,
+        "mfe_capture_median": 0.8617366791051964,
+        "mfe_capture_mean": 0.4933054118059787,
+        "mfe_capture_n": 28,
+        "exit_reasons": {
+          "time_exit": 255,
+          "end_of_data": 377,
+          "take_profit": 24,
+          "unmeasured_no_post_entry_state": 68
+        },
+        "per_rule": {
+          "end_of_data": {
+            "fires": 377,
+            "mean_net_pnl_sol": -0.005116576461385127
+          },
+          "take_profit": {
+            "fires": 24,
+            "mean_net_pnl_sol": 0.05546249650980723
+          },
+          "time_exit": {
+            "fires": 255,
+            "mean_net_pnl_sol": -0.004325779387031195
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      },
+      "dynamic_frozen": {
+        "n_entries": 724,
+        "n_closed": 656,
+        "n_unmeasured": 68,
+        "expectancy_sol": -0.008948760405160142,
+        "expectancy_pct": -18.959238146525724,
+        "profit_factor": 0.1344326914526746,
+        "win_pct": 2.7439024390243905,
+        "median_hold_min": 23.6,
+        "unsellable_pct": 9.392265193370166,
+        "n_unsellable": 0,
+        "max_drawdown_sol": 6.47890253333595,
+        "max_drawdown_pct": 18.959238146525745,
+        "total_net_sol": -6.478902533335943,
+        "mfe_capture_median": 0.3882383548188901,
+        "mfe_capture_mean": -0.03715448202926396,
+        "mfe_capture_n": 28,
+        "exit_reasons": {
+          "end_of_data": 528,
+          "dynamic_stop_loss": 48,
+          "dynamic_take_profit": 3,
+          "dynamic_trailing_stop": 11,
+          "dynamic_stagnation": 64,
+          "unmeasured_no_post_entry_state": 68,
+          "dynamic_spike_collapse": 2
+        },
+        "per_rule": {
+          "dynamic_spike_collapse": {
+            "fires": 2,
+            "mean_net_pnl_sol": 0.02061758408909995
+          },
+          "dynamic_stagnation": {
+            "fires": 64,
+            "mean_net_pnl_sol": -0.004319925052737748
+          },
+          "dynamic_stop_loss": {
+            "fires": 48,
+            "mean_net_pnl_sol": -0.03202198510257273
+          },
+          "dynamic_take_profit": {
+            "fires": 3,
+            "mean_net_pnl_sol": 0.03780327889731697
+          },
+          "dynamic_trailing_stop": {
+            "fires": 11,
+            "mean_net_pnl_sol": 0.007801585145610867
+          },
+          "end_of_data": {
+            "fires": 528,
+            "mean_net_pnl_sol": -0.0030187395577824
+          }
+        },
+        "gates": {
+          "checks": {
+            "min_30_closed": true,
+            "expectancy_positive": false,
+            "profit_factor_ge_1_20": false,
+            "drawdown_le_35pct": true,
+            "unsellable_le_10pct": true
+          },
+          "passed": false,
+          "verdict": "FAIL"
+        }
+      }
+    }
+  },
+  "anecdote": [
+    {
+      "mint": "Ea3CQH8digujPqPm3eudM8Tq2vojcn2GmAwwatk8jEfy",
+      "opened_at": "2026-11-26 23:03:57.150915",
+      "stored_status": "OPEN",
+      "entry_price": 2.835689734311077e-08,
+      "quantity": 1664639.581123829,
+      "quantity_source": "stored",
+      "n_stream_states_after_entry": 62,
+      "baseline": {
+        "pnl_sol": -0.004321314557142132,
+        "reason": "end_of_data",
+        "hold_min": 88.41473951666667,
+        "unsellable": false
+      },
+      "dynamic_frozen": {
+        "pnl_sol": -0.004321314557142132,
+        "reason": "dynamic_stagnation",
+        "hold_min": 45.2216148,
+        "unsellable": false
+      }
+    },
+    {
+      "mint": "6qtLQJQqEDMccigLQkGDu47pDBSsNmNdaQHir7CLpump",
+      "opened_at": "2026-11-26 23:53:53.950349",
+      "stored_status": "CLOSED",
+      "entry_price": 2.858122546940254e-08,
+      "quantity": 1651781.3054664135,
+      "quantity_source": "from_buy_fill",
+      "n_stream_states_after_entry": 25,
+      "baseline": {
+        "pnl_sol": -0.047670178367611095,
+        "reason": "stop_loss",
+        "hold_min": 1.3752080833333333,
+        "unsellable": false
+      },
+      "dynamic_frozen": {
+        "pnl_sol": -0.047670178367611095,
+        "reason": "dynamic_stop_loss",
+        "hold_min": 1.3752080833333333,
+        "unsellable": false
+      }
+    },
+    {
+      "mint": "Ce1H78Y4b1HvG6qggy1ts96hMYqBpqd7qU1cdH3wpump",
+      "opened_at": "2026-11-26 23:55:22.444653",
+      "stored_status": "CLOSED",
+      "entry_price": 2.873126854597709e-08,
+      "quantity": 1643291.72045362,
+      "quantity_source": "from_buy_fill",
+      "n_stream_states_after_entry": 24,
+      "baseline": {
+        "pnl_sol": -0.031389983619350324,
+        "reason": "stop_loss",
+        "hold_min": 2.7294032833333333,
+        "unsellable": false
+      },
+      "dynamic_frozen": {
+        "pnl_sol": -0.031389983619350324,
+        "reason": "dynamic_stop_loss",
+        "hold_min": 2.7294032833333333,
+        "unsellable": false
+      }
+    },
+    {
+      "mint": "12htLGoQaBBKyxsd7gGVBs1KVrr6v3CFax3tgZKLiVew",
+      "opened_at": "2026-11-26 23:58:15.536912",
+      "stored_status": "CLOSED",
+      "entry_price": 2.835689734311077e-08,
+      "quantity": 1664639.581123829,
+      "quantity_source": "from_buy_fill",
+      "n_stream_states_after_entry": 0
+    }
+  ],
+  "dynamic_status": "COMPLETE",
+  "frozen_dynamic": {
+    "arm_pct": 10,
+    "trail_giveback_points": 20,
+    "ladder": "lower",
+    "config": "dynamic_arm10_gb20_lower",
+    "unvalidated_freeze": false
+  }
+}

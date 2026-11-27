@@ -70,7 +70,7 @@ class PumpFunListener:
         session_factory=None,
         *,
         on_migration: Optional[Callable[[Any], None]] = None,
-        idle_timeout_seconds: float = 60.0,
+        idle_timeout_seconds: float = 180.0,
         reprobe_interval_seconds: float = 120.0,
         reprobe_probation_seconds: float = 20.0,
         queue_maxsize: int = 1000,
@@ -84,6 +84,14 @@ class PumpFunListener:
         self.on_migration = on_migration
         # F-03: a PumpPortal connection that delivers no data for this
         # long is treated as dead (raise -> fallback/reconnect engages).
+        # Data-pipeline programme (2026-11-26): the limit was 60 s and
+        # misfired on healthy-but-quiet connections — pump.fun launch
+        # flow is bursty, and live health rows showed the watchdog
+        # tearing down the feed in ordinary lulls (e.g. 2026-11-26
+        # 22:31:48 UTC), pushing creates onto the slower fallback.
+        # 180 s of total silence across creates+migrations remains a
+        # strong death signal; transport liveness is separately
+        # covered by the websocket ping (20 s).
         self.idle_timeout_seconds = float(idle_timeout_seconds)
         # F-02: while the Solana fallback is engaged, PumpPortal is
         # re-probed on this interval; an attempt that is still running

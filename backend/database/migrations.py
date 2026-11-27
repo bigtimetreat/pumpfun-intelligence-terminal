@@ -72,6 +72,11 @@ ADDED_COLUMNS: dict[str, dict[str, str]] = {
         "exit_stale": "INTEGER",
         "exit_stale_at": "DATETIME",
         "exit_stale_age_seconds": "FLOAT",
+        # Dynamic exits (DYNAMIC_EXIT_DESIGN.md §3): when the current
+        # peak was set + the one-shot partial-harvest flag. Nullable;
+        # NULL on pre-dynamic rows = the documented restore fallback.
+        "peak_at": "DATETIME",
+        "dynamic_harvested": "INTEGER",
     },
 }
 

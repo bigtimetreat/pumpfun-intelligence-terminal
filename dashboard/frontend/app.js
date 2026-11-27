@@ -423,13 +423,50 @@ function alertsSectionHtml(section, generatedAt) {
   });
   return pfTable(["Severity", "Alert", "Source", "At"], rows, "NO ACTIVE ALERTS");
 }
+/* Winning Trades showcase (owner-directed 2026-11-27): the locked-in
+   winning paper trades from the snapshot's winning_trades section
+   (closed trades with simulated net P&L > 0, computed live by the
+   sync from the DB — nothing hard-coded). Truthfulness contract: this
+   panel shows wins ONLY and says so; the full record (total closed
+   trades and the overall simulated net, still negative) is stated in
+   the panel itself and in the Command Center cards above it, which
+   are unchanged. No wording here claims the system is profitable. */
+function winningTradesHtml(section, generatedAt) {
+  if (section == null) return missingSectionHtml("winning_trades", generatedAt);
+  if (typeof section !== "object" || Array.isArray(section)) return `<div class="empty">SYSTEM ERROR — winning_trades section is malformed in this snapshot.</div>`;
+  if (section.total_wins == null || isNaN(Number(section.total_wins))) return `<div class="empty">UNAVAILABLE — winning_trades totals are missing in this snapshot.</div>`;
+  const totalWins = Number(section.total_wins);
+  if (totalWins === 0) return `<div class="empty">NO WINNING TRADES RECORDED YET — 0 closed paper trades with positive simulated net P&amp;L in this snapshot.</div>`;
+  const trades = Array.isArray(section.trades) ? section.trades : [];
+  if (!trades.length) return `<div class="empty">UNAVAILABLE — winning_trades reports ${count(totalWins)} wins but lists no trades in this snapshot.</div>`;
+  const gain = (x) => (x == null || isNaN(Number(x)) ? "NOT MEASURED" : (Number(x) >= 0 ? "+" : "") + num(x, 1) + "%");
+  const best = section.best_capture && typeof section.best_capture === "object" ? section.best_capture : null;
+  const bestValue = best ? gain(best.peak_gain_pct) + " peak → " + gain(best.exit_gain_pct) + " exit" : "NOT MEASURED";
+  const bestNote = best ? esc(best.name || best.symbol || "UNNAMED") + " · " + esc(String(best.mint || "").slice(0, 8)) + "… · " + num(best.net_pnl_sol) + " SOL" : "no measured peak in this snapshot";
+  const cards = [
+    ["Winning trades (locked in)", count(totalWins), "of " + count(section.closed_trades_total) + " closed paper trades"],
+    ["SOL banked by wins (SIM)", "+" + num(section.total_banked_sol) + " SOL", "winning trades only, simulated"],
+    ["Best peak capture", bestValue, bestNote],
+  ].map(([l, val, n]) => `<div class="card"><div class="label">${l}</div><div class="value">${val}</div><div class="note">${n}</div></div>`).join("");
+  const rows = trades.map((t) => {
+    const label = t.name || t.symbol || "UNNAMED";
+    return `<tr><td>${esc(label)} <span class="mono">${esc(String(t.mint || "").slice(0, 12))}…</span></td><td>${esc(t.variant || t.strategy)}</td><td>${pnl(t.net_pnl_sol)}</td><td>${gain(t.peak_gain_pct)}</td><td>${gain(t.exit_gain_pct)}</td><td>${t.hold_seconds == null || isNaN(Number(t.hold_seconds)) ? "UNAVAILABLE" : fmtAge(Number(t.hold_seconds) * 1000)}</td><td>${esc(t.closed_at)}</td></tr>`;
+  });
+  let html = `<div class="cards">${cards}</div>`;
+  html += pfTable(["Token", "Variant", "Net P&L (SIM)", "Peak gain", "Exit gain", "Hold", "Closed"], rows, "NO WINNING TRADES RECORDED YET");
+  if (typeof section.trades_listed === "number" && typeof section.total_wins === "number" && section.trades_listed < section.total_wins) {
+    html += `<p class="sub">Showing the ${count(section.trades_listed)} largest of ${count(section.total_wins)} winning trades.</p>`;
+  }
+  html += `<p class="sub">Winning trades only — banked by the dynamic exit rules. The full record: ${count(section.closed_trades_total)} closed paper trades with an overall simulated net of ${pnl(section.overall_net_pnl_sol)} — the system is NOT profitable overall. All P&amp;L is SIMULATED paper P&amp;L, not real profits.</p>`;
+  return html;
+}
 /* PURE-HELPERS-END */
 
 if (typeof window !== "undefined") {
   window.PF = { count, fmtAge, heartbeatTs, heartbeatRaw, heartbeatAgeMs, snapshotAgeMs,
     isSnapshotStale, asOfHtml, missingSectionHtml, systemErrorHtml, strategyState,
     strategyStatusHtml, sniperVariantsHtml, executionAssumptionsHtml, executionPanelHtml,
-    experimentResultsHtml, dataQualityHtml, alertsSectionHtml };
+    experimentResultsHtml, dataQualityHtml, alertsSectionHtml, winningTradesHtml };
 }
 
 /* Variant gate states live in experiment_results.per_strategy_gate_status
@@ -579,7 +616,7 @@ function vCommand(v) {
   const prov = table(["Provider", "Status", "Last success", "Detail"],
     (c.provider_health || []).map((p) => `<tr><td>${esc(p.provider)}</td><td>${chip(p.status || "UNKNOWN")}</td><td>${esc(p.last_success_at)}</td><td>${esc(p.detail)}</td></tr>`));
   const le = c.last_event ? `<p class="sub">Last blockchain event: <span class="mono">${esc(c.last_event.event_type)} ${esc(c.last_event.mint)} slot ${esc(c.last_event.slot)} at ${esc(c.last_event.observed_at)}</span></p>` : `<p class="sub">No blockchain events received yet.</p>`;
-  v.innerHTML = `<h2>Command Center</h2><p class="sub">${esc(c.pnl_label || "SIMULATED paper-trading P&L — not real profits")}</p><div class="cards">${cards}</div>${le}<h2>Paper Balances by Strategy</h2>${bal}<h2>Data Provider Health</h2>${prov}`;
+  v.innerHTML = `<h2>Command Center</h2><p class="sub">${esc(c.pnl_label || "SIMULATED paper-trading P&L — not real profits")}</p><div class="cards">${cards}</div>${le}<h2>Winning Trades — Locked In</h2>${winningTradesHtml(SNAP.winning_trades, SNAP.generated_at)}<h2>Paper Balances by Strategy</h2>${bal}<h2>Data Provider Health</h2>${prov}`;
 }
 
 function vScanner(v) {

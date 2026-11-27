@@ -257,6 +257,36 @@ class MarketStateSnapshot(Base):
     _ts_ = _ts()
 
 
+class CurveStateUpdate(Base):
+    """One real-time bonding-curve state update from the Solana
+    websocket ``accountSubscribe`` stream (ingestion/curve_stream.py,
+    data-pipeline programme 2026-11-26).
+
+    RAW OBSERVATION table: the account data is chain state read
+    directly (data_class CONFIRMED), stamped with the slot it was
+    observed at and our local receipt time. Before this stream, curve
+    state existed only as an in-memory reconstruction rescaled by
+    ~74 s DexScreener polls; these rows are the durable record that
+    the real-time path delivered, and the basis for before/after
+    latency measurement. Values are in whole units (SOL / tokens),
+    matching execution.bonding_curve_simulator.CurveState.
+    """
+    __tablename__ = "curve_state_updates"
+    id = Column(Integer, primary_key=True)
+    mint = Column(String, nullable=False, index=True)
+    account = Column(String, index=True)  # bonding-curve account address
+    slot = Column(Integer, index=True)
+    virtual_sol = Column(Float)
+    virtual_tokens = Column(Float)
+    real_tokens_remaining = Column(Float)
+    spot_price_sol = Column(Float)
+    complete = Column(Integer)  # 1 when the curve reports complete (graduated)
+    source = Column(String)
+    data_class = Column(String)
+    received_at = Column(DateTime(timezone=True), index=True)
+    _ts_ = _ts()
+
+
 class FeatureSnapshot(Base):
     __tablename__ = "feature_snapshots"
     id = Column(Integer, primary_key=True)
@@ -316,6 +346,14 @@ class PaperPosition(Base):
     peak_price = Column(Float)
     sold_half_at_2x = Column(Integer)  # boolean-ish
     cost_basis_sol = Column(Float)
+    # Dynamic exits (additive, nullable — see
+    # backend/database/migrations.py): peak_at = when the current
+    # peak_price was set (DYNAMIC_EXIT_DESIGN.md §1/§3; NULL on
+    # pre-dynamic rows = the documented restore fallback);
+    # dynamic_harvested = the dynamic variant's one-shot partial
+    # harvest has filled (F-08 confirm discipline).
+    peak_at = Column(DateTime(timezone=True))
+    dynamic_harvested = Column(Integer)  # boolean-ish
     exit_stale = Column(Integer)  # boolean-ish
     exit_stale_at = Column(DateTime(timezone=True))
     exit_stale_age_seconds = Column(Float)

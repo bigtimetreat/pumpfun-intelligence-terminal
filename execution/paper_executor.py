@@ -112,6 +112,10 @@ class PositionState:
     unsellable: bool = False
     sold_half_at_2x: bool = False  # exit-manager bookkeeping (Part 11)
     peak_price: float = 0.0
+    # Dynamic exits (DYNAMIC_EXIT_DESIGN.md §3): when the current peak
+    # was set, and whether the one-shot partial harvest has filled.
+    peak_at: datetime | None = None
+    harvested: bool = False
     db_position_id: int | None = None
     db_trade_id: int | None = None
     # Phase 7: variant that opened this position (None = unvarianted
@@ -225,6 +229,8 @@ class PaperExecutor:
             return
         db_pos.peak_price = pos.peak_price or None
         db_pos.sold_half_at_2x = 1 if pos.sold_half_at_2x else 0
+        db_pos.peak_at = pos.peak_at
+        db_pos.dynamic_harvested = 1 if pos.harvested else 0
         db_pos.cost_basis_sol = pos.cost_basis_sol
         db_pos.quantity = max(pos.quantity, 0.0)
         if getattr(db_pos, "variant", None) is None and pos.variant:
@@ -233,14 +239,18 @@ class PaperExecutor:
 
     def confirm_partial_exit(self, pos: PositionState, decision,
                              result: FillResult | None) -> bool:
-        """F-08 confirm step: the sold-half-at-2x flag is set ONLY here,
+        """F-08 confirm step: a partial-exit flag is set ONLY here,
         after the partial exit actually filled (FILLED/PARTIAL), and
         the new bookkeeping is persisted (F-35). Called by the runner's
-        exit path; evaluate() never sets the flag."""
+        exit path; evaluate() never sets the flags. Covers both flags:
+        sold_half_at_2x (sell_half_at_2x) and harvested
+        (dynamic_partial_harvest); persists when EITHER flag changes."""
         from risk.exit_manager import confirm_partial_exit as _confirm
-        was = pos.sold_half_at_2x
+        was_sold_half = pos.sold_half_at_2x
+        was_harvested = pos.harvested
         ok = _confirm(pos, decision, result)
-        if ok and not was:
+        if ok and (not was_sold_half and pos.sold_half_at_2x
+                   or not was_harvested and pos.harvested):
             self.sync_position_bookkeeping(pos)
         return ok
 

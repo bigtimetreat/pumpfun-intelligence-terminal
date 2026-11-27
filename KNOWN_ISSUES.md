@@ -524,6 +524,34 @@ each item.
 
 ### Still open — the free-data ceiling (structural, not bugs)
 
+- **RESOLVED 2026-11-26 (data-pipeline programme) — the ~90 s
+  market-state delay.** Market state for tracked mints is no longer
+  driven by the DexScreener poller (60 s cycle + ~14 s sequential
+  fetches; measured open-position observation gaps median 74.1 s /
+  p90 81.1 s). A standard Solana websocket `accountSubscribe`
+  stream over bonding-curve accounts (ingestion/curve_stream.py)
+  now installs exact chain state per trade — post-cutover measured
+  inter-update gaps median 0.612 s / p90 6.1 s — with the poller
+  demoted to fallback/reconciliation and standing down per-mint
+  while stream state is fresh (120 s). Full trace, provider
+  comparison, and AFTER measurements: DATA_PIPELINE_ROOT_CAUSE.md
+  and PROVIDER_COMPARISON.md. Per-trade *attribution* (who traded,
+  unique buyers) remains unavailable — see the trade-stream item
+  below; curve *state* no longer needs it.
+- **F-64 — a minority of never-traded classic bonding-curve
+  accounts carry an impossible virtual-SOL value from creation**
+  (73,872–144,198 SOL observed on accounts whose token reserves
+  sit at pristine launch state, with 2–3 lifetime signatures; the
+  identical value appears on unrelated accounts, so the field is
+  not curve state for this class — mechanism unresolved). The
+  curve stream's plausibility gate rejects these states
+  (`rejected_implausible` in the stream stats); affected mints
+  stay on poller coverage, which for these dead tokens has no
+  usable price either. 5 of the 10 open positions at the
+  2026-11-26 cutover were this class. Mayhem-mode curves are a
+  separate, legitimate class (virtual SOL can drain toward zero)
+  and are gated under their own envelope. Detail:
+  DATA_PIPELINE_ROOT_CAUSE.md §6.
 - **Trade-stream ingestion is unavailable on free feeds.**
   PumpPortal trade subscriptions are metered (0.01 SOL per 10,000
   trades) + API key + funded wallet — excluded by the $0 /
